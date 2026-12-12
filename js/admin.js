@@ -6,16 +6,18 @@ function hienThiBangKiemDuyet() {
 
   const dsBai = KhoDuLieu.baiViet.lay();
   const dsBaoCao = KhoDuLieu.baoCao.lay();
-  const datSo = (id, so) => { document.getElementById(id).textContent = so; };
+  const dsBaoCaoCho = dsBaoCao.filter(
+    baoCao => baoCao.trangThai === "cho_xu_ly"
+  );
+  datSo("soBaoCaoCho", dsBaoCaoCho.length);
   datSo("soTongBaiViet", dsBai.filter(b => b.trangThai !== "da_xoa").length);
   datSo("soTongTaiLieu", KhoDuLieu.taiLieu.lay().length);
-  datSo("soBaoCaoCho", dsBaoCao.filter(bc => bc.trangThai === "cho_xu_ly").length);
   datSo("soBaiHuuIch", dsBai.filter(b => b.huuIch).length);
 
   const nutXuLy = (lop, quyetDinh, nhan, ma) =>
     `<button type="button" class="nut nut-nho ${lop}" onclick="xuLyBaoCaoKiemDuyet(${ma}, '${quyetDinh}')">${nhan}</button>`;
 
-  document.getElementById("thanBangHangChoKiemDuyet").innerHTML = dsBaoCao.map(bc => `
+  document.getElementById("thanBangHangChoKiemDuyet").innerHTML = dsBaoCaoCho.map(bc => `
     <tr>
       <td><span class="huy-hieu huy-hieu-chu-de">${bc.loaiMucTieu}</span></td>
       <td>

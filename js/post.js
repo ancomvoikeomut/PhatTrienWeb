@@ -28,6 +28,7 @@ function locBaiViet() {
   const tu = tuKhoa.trim().toLowerCase();
 
   const ketQua = KhoDuLieu.baiViet.lay().filter(bai => {
+    if (bai.trangThai === "da_xoa") return false;
     if (!coTheXemMuc(bai)) return false;
     if (cheDo === "trang_ca_nhan") {
       const cuaHoSo = laCuaNguoiDung(bai, nguoiDungHoSo);
@@ -99,7 +100,7 @@ function htmlBaiViet(bai, nguoiDung) {
       <div class="khu-vuc-binh-luan ${binhLuanDangMo.has(bai.ma) ? "" : "an"}">
         ${bai.binhLuan.map(bl => `<div class="muc-binh-luan"><strong>${thoatHtml(bl.tacGia)}:</strong> ${thoatHtml(bl.noiDung)}</div>`).join("")}
         <form class="hang-bieu-mau" onsubmit="guiBinhLuan(event, ${bai.ma})">
-          <input type="text" id="oNhapBinhLuan-${bai.ma}" class="o-nhap-lieu" placeholder="Viết bình luận..." required />
+          <input type="text" id="oNhapBinhLuan-${bai.ma}" class="o-nhap-lieu" placeholder="Viết bình luận..." />
           <button type="submit" class="nut nut-chinh nut-nho">Gửi</button>
         </form>
       </div>
@@ -114,10 +115,24 @@ function hienThiBangTin() {
   document.getElementById("theTaoBaiViet")?.classList.toggle("an", !nguoiDung);
 
   const danhSach = locBaiViet();
+  const chuaCoBaiNao = KhoDuLieu.baiViet.lay().length === 0;
+  const dangXemBangTinChinh =
+    trangThaiBangTin.cheDo === "tat_ca" &&
+    !trangThaiBangTin.tuKhoa.trim();
   const laTabDangLai = trangThaiBangTin.cheDo === "trang_ca_nhan" && trangThaiBangTin.tabCaNhan === "dang_lai";
+  const noiDungRong = laTabDangLai
+    ? `<div class="the-noi-dung chu-giua chu-mo">Chưa đăng lại bài viết nào.</div>`
+    : chuaCoBaiNao && dangXemBangTinChinh
+      ? `<section class="the-noi-dung trang-thai-rong chu-giua" aria-live="polite">
+          <div class="bieu-tuong-trang-thai-rong" aria-hidden="true">&#128161;</div>
+          <h2>Chưa có bài thảo luận nào</h2>
+          <p>Hãy là người đầu tiên chia sẻ điều thú vị với cộng đồng nhé!</p>
+        </section>`
+      : `<div class="the-noi-dung chu-giua chu-mo">Không có bài thảo luận nào phù hợp.</div>`;
+
   khung.innerHTML = danhSach.length
     ? danhSach.map(bai => htmlBaiViet(bai, nguoiDung)).join("")
-    : `<div class="the-noi-dung chu-giua chu-mo">${laTabDangLai ? "Chưa đăng lại bài viết nào." : "Không có bài thảo luận nào phù hợp."}</div>`;
+    : noiDungRong;
 }
 
 /* Tương tác với bài viết */
@@ -168,7 +183,10 @@ function batTatKhungBinhLuan(ma) {
 function guiBinhLuan(event, ma) {
   event.preventDefault();
   const noiDung = document.getElementById(`oNhapBinhLuan-${ma}`).value.trim();
-  if (!noiDung) return;
+  if (!noiDung) {
+    alert("Vui lòng nhập nội dung bình luận.");
+    return;
+  }
   binhLuanDangMo.add(ma);
   suaBai(ma, b => b.binhLuan.push({ ma: Date.now(), tacGia: layNguoiDung().hoTen, noiDung }));
 }
@@ -258,12 +276,17 @@ function xoaTepDinhKem() {
 function xuLyGuiBaiVietMoi(event) {
   event.preventDefault();
   if (!yeuCauDangNhap()) return;
+  const noiDung = event.target.oNhapNoiDungBai.value.trim();
+  if (!noiDung) {
+    alert("Vui lòng nhập nội dung bài viết.");
+    return;
+  }
   const nguoiDung = layNguoiDung();
   const ds = KhoDuLieu.baiViet.lay();
 
   ds.unshift({
     ...BAI_NEN, huuIch: false, ma: Date.now(), maTacGia: nguoiDung.ma, tacGia: nguoiDung.hoTen,
-    thoiGian: "Vừa xong", tieuDe: "Bài viết mới", noiDung: event.target.oNhapNoiDungBai.value.trim(),
+    thoiGian: "Vừa xong", tieuDe: "Bài viết mới", noiDung,
     chuDe: "Khác", phamVi: baiMoi.phamVi, luotThich: 0, luotDangLai: 0, luotChiaSe: 0,
     tenTaiLieu: baiMoi.tenTep, hinhAnh: baiMoi.anh, binhLuan: []
   });

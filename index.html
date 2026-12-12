@@ -6,23 +6,63 @@
   <title>Trang chủ</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
-  <header class="thanh-dau-trang" id="dauTrang"></header>
+<body class="trang-chu">
+  <header class="thanh-dau-trang" id="dauTrang">
+  <div class="khung-dau-trang">
+    <div class="dau-trang-trai">
+      <a href="index.html" class="vong-icon-menu" title="Trang chủ">
+        <svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
+      </a>
+    </div>
+
+    <div class="dau-trang-giua">
+      <div class="hop-tim-kiem">
+        <input type="text" id="oTimKiemDauTrang" class="o-tim-kiem" placeholder="Tìm kiếm..." />
+      </div>
+    </div>
+
+    <div class="dau-trang-phai">
+  <div style="position:relative;">
+    <button type="button" class="vong-icon-menu" data-mo-tien-ich
+            aria-label="Tiện ích" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    </button>
+  </div>
+
+  <div style="position:relative;">
+    <button type="button" class="vong-icon-menu">
+      <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    </button>
+  </div>
+
+  <div style="position:relative;">
+    <button type="button" class="vong-tron-avatar"></button>
+  </div>
+</div>
+  </div>
+</header>
 
   <main class="khung-ung-dung">
     
     <aside>
       <ul class="danh-sach-dieu-huong">
-        <li><a class="lien-ket-dieu-huong" onclick="locBangTinTheoCheDo('tat_ca')">Trang chủ</a></li>
-        <li><a class="lien-ket-dieu-huong" href="banbe.html">Bạn bè</a></li>
-        <li><a class="lien-ket-dieu-huong" onclick="locBangTinTheoCheDo('huu_ich')">Nội dung hữu ích</a></li>
-        <li><a class="lien-ket-dieu-huong" onclick="locBangTinTheoCheDo('da_luu')">Nội dung đã lưu</a></li>
+        <li><a class="lien-ket-dieu-huong" onclick="locBangTinTheoCheDo('tat_ca')"><span aria-hidden="true">🏠</span> Trang chủ</a></li>
+        <li><a class="lien-ket-dieu-huong" href="banbe.html"><span aria-hidden="true">👥</span> Bạn bè</a></li>
+        <li><a class="lien-ket-dieu-huong" onclick="locBangTinTheoCheDo('huu_ich')"><span aria-hidden="true">✨</span> Nội dung hữu ích</a></li>
+        <li><a class="lien-ket-dieu-huong" onclick="locBangTinTheoCheDo('da_luu')"><span aria-hidden="true">🔖</span> Nội dung đã lưu</a></li>
       </ul>
       <a href="login.html?tab=dang-nhap" class="nut-dang-nhap-cot-trai an" id="nutDangNhapTrai">Đăng nhập</a>
     </aside>
 
     <!-- khung dang bai -->
     <section>
+      <div class="loi-chao-bang-tin">
+        <span class="nhan-loi-chao">CỘNG ĐỒNG HỌC TẬP</span>
+        <h1>Chào mừng bạn đến với Tbook</h1>
+        <p>Chia sẻ kiến thức, kết nối bạn bè và cùng nhau tiến bộ.</p>
+        <span class="hoa-tiet-loi-chao" aria-hidden="true">✦</span>
+      </div>
+
       <div class="the-noi-dung" id="theTaoBaiViet">
         <div class="khung-dang-bai-thu-nho" onclick="moHopThoaiDangBai()">
           <div class="anh-dai-dien-nho anh-dai-dien-nguoi-dang"></div>
@@ -42,7 +82,7 @@
           <div class="than-hop-thoai-dang">
             <div class="anh-dai-dien-nho anh-dai-dien-nguoi-dang"></div>
             <form class="vung-nhap-bai-viet" onsubmit="xuLyGuiBaiVietMoi(event)">
-              <textarea id="oNhapNoiDungBai" class="o-nhap-noi-dung-bai" placeholder="Bạn có muốn chia sẻ gì không ?" required></textarea>
+              <textarea id="oNhapNoiDungBai" class="o-nhap-noi-dung-bai" placeholder="Bạn có muốn chia sẻ gì không ?"></textarea>
 
               <div id="khungXemTruocTep" class="khung-xem-truoc-tep an">
                 <div id="hopXemTruocAnh" class="hop-xem-truoc-anh an">
@@ -89,7 +129,23 @@
     </section>
 
     
-    <aside class="cot-phai" id="hopGoiYKhachPhai"></aside>
+    <aside class="cot-phai" id="hopGoiYKhachPhai">
+      <section class="the-noi-dung goi-y-hoc-tap">
+        <span class="bieu-tuong-goi-y" aria-hidden="true">&#128161;</span>
+        <p class="nhan-goi-y">GÓC HỌC TẬP</p>
+        <h2>Mẹo học hiệu quả</h2>
+        <p>Chia mục tiêu lớn thành những bước nhỏ để dễ bắt đầu và duy trì tiến độ.</p>
+      </section>
+
+      <section class="the-noi-dung chu-de-hoc-tap">
+        <h2 class="tieu-de-the">Chủ đề khám phá</h2>
+        <div class="nhom-chu-de">
+          <span class="the-chu-de">Lập trình</span>
+          <span class="the-chu-de">Toán</span>
+          <span class="the-chu-de">Ngoại ngữ</span>
+        </div>
+      </section>
+    </aside>
   </main>
 
   <script src="js/data.js"></script>
