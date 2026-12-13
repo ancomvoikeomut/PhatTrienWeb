@@ -32,7 +32,8 @@
   </div>
 
   <div style="position:relative;">
-    <button type="button" class="vong-icon-menu">
+    <button type="button" class="vong-icon-menu" data-mo-thong-bao
+            aria-label="Thông báo" aria-expanded="false">
       <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
     </button>
   </div>
@@ -47,6 +48,11 @@
   <main class="khung-ung-dung mot-cot">
     <div id="noiDungBangKiemDuyet" class="an">
       <div class="luoi-chi-so-admin">
+        <button type="button"
+        class="nut nut-vien"
+        onclick="moThongKe()">
+  &#128202; Thống kê hệ thống
+</button>
         <div class="the-chi-so-admin">
           <div>Tổng Bài thảo luận</div>
           <div class="so-lieu-admin" id="soTongBaiViet">0</div>

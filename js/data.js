@@ -3,8 +3,9 @@ const danh_muc_luutru = {
     nguoiDung: `dt_nguoi_dung`,
     baiViet: `dt_bai_viet`,
     baoCao:`dt_bao_cao`,
-    taiLieu:  `dt_tai_lieu`,
-    ketNoi: "dt_ket_noi"
+    taiLieu: `dt_tai_lieu`,
+    ketNoi: "dt_ket_noi",
+    hoatDong: "dt_hoat_dong"
 };
 
 const PHAM_VI = ["Công khai", "Bạn bè", "Chỉ mình tôi"];
@@ -74,6 +75,10 @@ const KhoDuLieu = {
     ketNoi: {
         lay: () => layDuLieu(danh_muc_luutru.ketNoi, []),
         luu: duLieu => luuDuLieu(danh_muc_luutru.ketNoi, duLieu)
+    },
+    hoatDong: {
+        lay: () => layDuLieu(danh_muc_luutru.hoatDong, []),
+        luu: duLieu => luuDuLieu(danh_muc_luutru.hoatDong, duLieu)
     }
 };
 function layNguoiDung(){

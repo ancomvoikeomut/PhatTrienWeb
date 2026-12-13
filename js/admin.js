@@ -17,7 +17,7 @@ function hienThiBangKiemDuyet() {
   const nutXuLy = (lop, quyetDinh, nhan, ma) =>
     `<button type="button" class="nut nut-nho ${lop}" onclick="xuLyBaoCaoKiemDuyet(${ma}, '${quyetDinh}')">${nhan}</button>`;
 
-  document.getElementById("thanBangHangChoKiemDuyet").innerHTML = dsBaoCaoCho.map(bc => `
+  const cacHangBaoCao = dsBaoCaoCho.map(bc => `
     <tr>
       <td><span class="huy-hieu huy-hieu-chu-de">${bc.loaiMucTieu}</span></td>
       <td>
@@ -37,6 +37,11 @@ function hienThiBangKiemDuyet() {
         </div>
       </td>
     </tr>`).join("");
+
+  document.getElementById("thanBangHangChoKiemDuyet").innerHTML = cacHangBaoCao || `
+    <tr>
+      <td colspan="6" class="chu-giua chu-mo">Không có báo cáo đang chờ xử lý.</td>
+    </tr>`;
 }
 
 function xuLyBaoCaoKiemDuyet(maBaoCao, quyetDinh) {

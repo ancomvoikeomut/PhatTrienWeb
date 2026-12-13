@@ -44,6 +44,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const hoSo = nguoiKhac || nguoiDung;
   laHoSoCuaToi = !nguoiKhac;
 
+  const nutThongKe = document.getElementById("nutThongKe");
+  nutThongKe?.classList.toggle("an", !laHoSoCuaToi);
+
   if (laHoSoCuaToi) {
     const khung = document.getElementById("khungAnhDaiDienCaNhan");
     khung.classList.add("co-the-doi");

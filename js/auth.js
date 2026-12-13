@@ -59,9 +59,21 @@ function xuLyDangKy(event) {
 
 function xuLyDangNhap(event) {
   event.preventDefault();
-  const lienHe = giaTri("dnLienHe").trim().toLowerCase();
+  
+  const lienHe = giaTri("dnLienHe").trim();
   const matKhau = giaTri("dnMatKhau");
-  const taiKhoan = KhoDuLieu.taiKhoan.lay().find(tk => tk.lienHe.toLowerCase() === lienHe && tk.matKhau === matKhau);
+
+  if (!lienHe || !matKhau) {
+    return hienThiThongBaoXacThuc(
+      "loi",
+      "Vui lòng nhập đầy đủ số di động/email và mật khẩu."
+    );
+  }
+
+  const lienHeDaChuanHoa = lienHe.toLowerCase();
+  const taiKhoan = KhoDuLieu.taiKhoan.lay().find(
+    tk => tk.lienHe.toLowerCase() === lienHeDaChuanHoa && tk.matKhau === matKhau
+  );
 
   if (!taiKhoan) return hienThiThongBaoXacThuc("loi", "Số di động/Email hoặc mật khẩu không chính xác!");
 

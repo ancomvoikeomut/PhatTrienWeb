@@ -21,7 +21,20 @@ const BIEU_TUONG = {
 };
 
 const diemHuuIch = bai => (bai.luotThich || 0) + (bai.luotDangLai || 0);
-
+function ghiNhanHoatDong(loai, bai) {
+  const nguoiDung = layNguoiDung();
+  if (!nguoiDung) return;
+  const dsHoatDong = KhoDuLieu.hoatDong.lay();
+  dsHoatDong.push({
+    loai,
+    maBaiViet: bai.ma,
+    maChuBai: bai.maTacGia,
+    maNguoiThucHien: nguoiDung.ma,
+    thoiDiem: Date.now(),
+    daDoc: false
+  });
+  KhoDuLieu.hoatDong.luu(dsHoatDong);
+}
 /* Lọc & hiển thị bảng tin */
 function locBaiViet() {
   const { cheDo, tabCaNhan, nguoiDungHoSo, tuKhoa } = trangThaiBangTin;
@@ -150,16 +163,26 @@ const capNhatPhamViBaiViet = (ma, phamVi) => suaBai(ma, b => { b.phamVi = phamVi
 const luuHoacBoLuuBaiViet = ma => suaBai(ma, b => { b.daLuu = !b.daLuu; });
 const thaTimBaiViet = ma => suaBai(ma, b => {
   b.daThich = !b.daThich;
+  if (b.daThich) {
+  ghiNhanHoatDong("thich", b);
+  }
   b.luotThich = (b.luotThich || 0) + (b.daThich ? 1 : -1);
 });
 const dangLaiBaiViet = ma => suaBai(ma, b => {
   b.daDangLai = !b.daDangLai;
+  if (b.daDangLai) {
+  ghiNhanHoatDong("dang_lai", b);
+}
   b.luotDangLai = (b.luotDangLai || 0) + (b.daDangLai ? 1 : -1);
 });
 
 function chiaSeBaiViet(ma) {
   let tieuDe;
-  suaBai(ma, b => { b.luotChiaSe = (b.luotChiaSe || 0) + 1; tieuDe = b.tieuDe; });
+  suaBai(ma, b => {
+    b.luotChiaSe = (b.luotChiaSe || 0) + 1;
+    tieuDe = b.tieuDe;
+    ghiNhanHoatDong("chia_se", b);
+  });
   if (tieuDe) alert(`Đã sao chép liên kết chia sẻ bài viết "${tieuDe}"!`);
 }
 
@@ -188,7 +211,10 @@ function guiBinhLuan(event, ma) {
     return;
   }
   binhLuanDangMo.add(ma);
-  suaBai(ma, b => b.binhLuan.push({ ma: Date.now(), tacGia: layNguoiDung().hoTen, noiDung }));
+  suaBai(ma, b => {
+    b.binhLuan.push({ ma: Date.now(), tacGia: layNguoiDung().hoTen, noiDung });
+    ghiNhanHoatDong("binh_luan", b);
+  });
 }
 
 function baoCaoBaiViet(ma) {
@@ -283,10 +309,11 @@ function xuLyGuiBaiVietMoi(event) {
   }
   const nguoiDung = layNguoiDung();
   const ds = KhoDuLieu.baiViet.lay();
+  const thoiDiemTao = Date.now();
 
   ds.unshift({
-    ...BAI_NEN, huuIch: false, ma: Date.now(), maTacGia: nguoiDung.ma, tacGia: nguoiDung.hoTen,
-    thoiGian: "Vừa xong", tieuDe: "Bài viết mới", noiDung,
+    ...BAI_NEN, huuIch: false, ma: thoiDiemTao, maTacGia: nguoiDung.ma, tacGia: nguoiDung.hoTen,
+    thoiGian: "Vừa xong", ngayTao:thoiDiemTao, tieuDe: "Bài viết mới", noiDung,
     chuDe: "Khác", phamVi: baiMoi.phamVi, luotThich: 0, luotDangLai: 0, luotChiaSe: 0,
     tenTaiLieu: baiMoi.tenTep, hinhAnh: baiMoi.anh, binhLuan: []
   });
@@ -311,4 +338,11 @@ document.addEventListener("DOMContentLoaded", () => {
     oTimKiem.oninput = e => { trangThaiBangTin.tuKhoa = e.target.value; hienThiBangTin(); };
   }
   hienThiBangTin();
+  const maBaiVietTuUrl = decodeURIComponent(location.hash.slice(1));
+  if (maBaiVietTuUrl.startsWith("bai-viet-")) {
+    document.getElementById(maBaiVietTuUrl)?.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  }
 });

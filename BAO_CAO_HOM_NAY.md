@@ -179,3 +179,156 @@ Liên kết giữa file: thao tác kiểm duyệt trong `admin.js` lưu trạng 
 - `dsBaoCao` đầy đủ vẫn được giữ để `xuLyBaoCaoKiemDuyet()` tìm và cập nhật trạng thái báo cáo.
 
 Liên kết giữa file: `admin.js` cập nhật trạng thái rồi gọi render lại; danh sách chờ mới được tạo từ dữ liệu đã lưu.
+
+## 20. Hiển thị trạng thái hàng chờ kiểm duyệt trống
+
+- Trong `js/admin.js`, `hienThiBangKiemDuyet()` hiển thị thông báo "Không có báo cáo đang chờ xử lý" trong một hàng gộp sáu cột khi danh sách `dsBaoCaoCho` rỗng.
+- Khi có báo cáo chờ, bảng tiếp tục render các hàng báo cáo như cũ.
+
+Liên kết giữa file: HTML trong `admin.html` cung cấp `<tbody id="thanBangHangChoKiemDuyet">`; JavaScript trong `admin.js` render hàng dữ liệu hoặc trạng thái rỗng vào đó, dùng các class căn giữa/màu chữ mờ đã có trong `style.css`.
+
+## 21. Thêm kho lưu hoạt động thống kê
+
+- Trong `js/data.js`, thêm khóa `hoatDong` (`dt_hoat_dong`) vào `danh_muc_luutru` và thêm các phương thức `lay()`/`luu()` trong `KhoDuLieu.hoatDong`, dùng lại `layDuLieu()` và `luuDuLieu()`.
+- Khôi phục khóa `ketNoi` bị thiếu trong danh mục và sửa lỗi dấu phẩy/tên biến để file chạy đúng.
+
+Liên kết giữa file: các trang và hàm tương tác sẽ dùng `KhoDuLieu.hoatDong` để ghi/đọc nhật ký cho thống kê; khóa `ketNoi` tiếp tục phục vụ luồng bạn bè trong `main.js` và `profile.js`.
+
+## 22. Thêm hàm ghi nhật ký hoạt động
+
+- Trong `js/post.js`, `ghiNhanHoatDong(loai, bai)` đọc người dùng hiện tại, lấy danh sách từ `KhoDuLieu.hoatDong`, rồi thêm sự kiện gồm loại hành động, mã bài, mã chủ bài, mã người thực hiện và thời điểm.
+- Hàm sửa lỗi biến danh sách để gọi `dsHoatDong.push()` thay vì `ds.HoatDong.push()`.
+
+Liên kết giữa file: `post.js` gọi `KhoDuLieu.hoatDong.lay()/luu()` đã được khai báo trong `js/data.js`; danh sách này chuẩn bị dữ liệu cho thống kê theo người dùng và quản trị viên.
+
+## 23. Kiểm tra form đăng nhập bằng JavaScript
+
+- Trong `js/auth.js`, `xuLyDangNhap(event)` gọi `preventDefault()` để form không tải lại trang.
+- Hàm lấy số điện thoại/email bằng `giaTri("dnLienHe").trim()` và mật khẩu bằng `giaTri("dnMatKhau")`.
+- Nếu một trong hai ô trống, hàm hiện thông báo lỗi bằng `hienThiThongBaoXacThuc()` và `return`, không tìm tài khoản.
+- Email được chuẩn hóa bằng `toLowerCase()` ở cả dữ liệu nhập và tài khoản lưu trữ để tránh lệch chữ hoa/chữ thường.
+- Chỉ tài khoản thỏa mãn cả liên hệ và mật khẩu mới được ghi vào `KhoDuLieu.nguoiDung`.
+
+Liên kết giữa file: `login.html` gửi dữ liệu qua `onsubmit="xuLyDangNhap(event)"`; `auth.js` kiểm tra dữ liệu, đọc tài khoản qua `KhoDuLieu.taiKhoan` trong `data.js`, rồi ghi người đang đăng nhập qua `KhoDuLieu.nguoiDung`.
+
+## 24. Điều khiển nút thống kê trang cá nhân
+
+- Trong `my-pro5.html`, nút thống kê được thêm `id="nutThongKe"` để JavaScript có thể tìm và ẩn nút theo đúng hồ sơ đang xem.
+- Trong `js/my-pro5.js`, khối kiểm tra không còn chạy từ đầu file khi nút chưa chắc đã tồn tại.
+- Sau khi xác định `laHoSoCuaToi`, hàm dùng `classList.toggle("an", !laHoSoCuaToi)` để ẩn nút trên hồ sơ người khác và giữ nút trên hồ sơ của người đang đăng nhập.
+
+Liên kết giữa file: `my-pro5.html` tạo nút và gọi `moThongKe()`; `my-pro5.js` quyết định ẩn/hiện nút sau khi đọc tham số `nguoiDung` trên URL.
+
+## 25. Sửa lỗi khởi tạo hộp thống kê
+
+- Trong `js/main.js`, sửa thuộc tính `innerHTMl` thành `innerHTML` để HTML trong modal thống kê được thêm vào phần tử `nenThongKe`.
+- Xóa dấu `;` thừa sau thẻ `</section>` trong chuỗi template để phần tử modal được tạo đúng cú pháp.
+- Sau khi tạo, hàm `moThongKe()` thêm lớp `dang-mo` để class `.nen-mo.dang-mo` trong `style.css` hiển thị modal.
+
+Liên kết giữa file: nút trong `my-pro5.html` và `admin.html` gọi `moThongKe()` trong `main.js`; `style.css` điều khiển lớp nền và khung thống kê.
+
+## 26. Sửa listener header bị lồng sai
+
+- Trong `js/main.js`, sửa lại `document.addEventListener("click", ...)` để nút avatar, đóng thống kê, đăng xuất, đổi theme và mở menu tiện ích được xử lý ngoài điều kiện bấm nền modal.
+- Vùng nền modal vẫn chỉ đóng modal; không làm cản các handler riêng của nút header.
+- Sau sửa, menu tiện ích có thể mở lại và nút đăng xuất được render/nhận click khi đang có người dùng trong `localStorage`.
+
+Liên kết giữa file: `hienThiDauTrang()` trong `main.js` render nút đăng xuất và menu; listener mới bắt các nút đó trong `document`. Trang cá nhân vẫn được mở bởi handler avatar.
+
+## 27. Cập nhật số liệu thống kê và ghi thêm hoạt động
+
+- Trong `js/main.js`, sửa `getElementByid` thành `getElementById`, sửa `string(...)` thành `String(...)`, và đồng nhất ID/lớp so sánh của ô Chia sẻ thành `thongKeChiaSe` và `"chia_se"`.
+- Trong `js/post.js`, `guiBinhLuan()` gọi `ghiNhanHoatDong("binh_luan", b)` sau khi thêm bình luận.
+- Trong `js/post.js`, `chiaSeBaiViet()` gọi `ghiNhanHoatDong("chia_se", b)` khi bài được chia sẻ.
+- Loại bỏ ghi trùng bình luận để mỗi bình luận chỉ tạo một bản ghi `"binh_luan"`.
+
+Liên kết giữa file: hai hàm tương tác trong `post.js` ghi loại hoạt động qua `KhoDuLieu.hoatDong`; `main.js` đọc danh sách đó và cập nhật các phần tử `thongKeBaiViet`, `thongKeLuotThich`, `thongKeBinhLuan`, `thongKeChiaSe`.
+
+## 28. Thêm bộ chọn khoảng thời gian vào modal thống kê
+
+- Trong `js/main.js`, phần HTML của modal `nenThongKe` được bổ sung `.boc-chon-ky-thong-ke`, nút `.nut-mo-ky-thong-ke` và menu `.menu-ky-thong-ke`.
+- Menu có các tùy chọn `data-so-ngay="7"`, `"14"`, `"30"` và `"90"`; `"30"` được đánh dấu là lựa chọn mặc định.
+- Đây là HTML được tạo động vì modal chỉ cần tồn tại sau khi người dùng bấm nút Thống kê; HTML tĩnh không cần một phần modal luôn ẩn trên mọi trang.
+
+Liên kết giữa file: `js/main.js` tạo modal bằng `innerHTML`; `css/style.css` đã có CSS cho `.boc-chon-ky-thong-ke`, `.nut-mo-ky-thong-ke`, `.menu-ky-thong-ke` và các class con. Chưa nối sự kiện mở menu hoặc lọc số liệu theo ngày.
+
+## 29. Cải thiện giao diện trang cá nhân
+
+- Trong `css/style.css`, tăng chiều cao ảnh bìa và thêm họa tiết sáng, khoảng lồng avatar, bóng và đường viền nhẹ.
+- Avatar trang cá nhân tăng kích thước một chút và nổi rõ hơn nhờ viền trắng/bóng đổ.
+- Khối tên, tiểu sử và nút Thống kê được căn thành một hàng gọn; tên chiếm phần lớn chiều rộng, nút được căn bên phải.
+- Giảm khoảng cách giữa phần đầu trang và phần nội dung để bố cục không còn trống quá lớn.
+- Trên màn hình dưới `768px`, phần thông tin tự chuyển thành bố cục dọc; nút Thống kê căn giữa.
+
+Liên kết giữa file: `my-pro5.html` cung cấp khung avatar/tên/nút; `my-pro5.js` chỉ quyết định ẩn/hiện nút; `style.css` chịu toàn bộ bố cục và màu sắc.
+
+## 30. Đổi màu ảnh bìa trang cá nhân sang tông công nghệ
+
+- Trong `css/style.css`, đổi ảnh bìa từ gradient xanh dương-tím sang gradient xanh ngọc đậm: xanh than `#0f172a`, xanh teal `#164e63`, cyan `#0891b2`.
+- Bổ sung điểm sáng cyan ở góc trên bên phải để tạo cảm giác công nghệ và chiều sâu.
+- Đổi các vòng trang trí thành màu cyan trong suốt thay cho trắng xám để đồng bộ với ảnh bìa.
+
+Liên kết giữa file: `my-pro5.html` cung cấp `.anh-bia-ca-nhan`; `style.css` điều khiển màu và họa tiết, không cần thay đổi JavaScript.
+
+## 31. Đổi ảnh bìa sang combo xanh rêu - xanh ngọc
+
+- Trong `css/style.css`, đổi gradient ảnh bìa thành xanh rêu `#14532d`, xanh lá `#15803d` và xanh ngọc `#5eead4`.
+- Điểm sáng góc ảnh chuyển sang xanh mint `#a7f3d0`, các vòng trang trí đổi sang bạc xanh trong suốt.
+
+Liên kết giữa file: không thay đổi HTML/JavaScript; chỉ cập nhật giao diện trong `css/style.css` cho `.anh-bia-ca-nhan` và hai họa tiết giả.
+
+## 32. Đổi nền và header trang cá nhân theo combo xanh rêu - mint
+
+- Trong `my-pro5.html`, thêm class `trang-ca-nhan` lên `<body>` để CSS chỉ đồng bộ màu cho trang hồ sơ.
+- Trong `css/style.css`, `.trang-ca-nhan` dùng nền trắng-xanh mint nhạt với điểm sáng ở góc phải.
+- Header trang cá nhân đổi sang gradient xanh rêu; ô tìm kiếm, nút tiện ích và avatar dùng nền mint trong suốt để đồng bộ.
+
+Liên kết giữa file: class trên `my-pro5.html` làm cầu nối với CSS; không cần thay đổi JavaScript.
+
+## 33. Áp dụng combo xanh rêu - kem - cam đất
+
+- Trong `css/style.css`, nền trang cá nhân đổi sang `#f6f4ec`.
+- Header trang cá nhân đổi sang màu xanh rêu đậm `#17505a`.
+- Ảnh bìa dùng gradient `135deg` từ xanh rêu `#1f6b45` đến nâu kem `#9e8e68`.
+- Họa tiết tròn trên ảnh bìa dùng trắng trong suốt `rgba(255, 255, 255, 0.10)`.
+- Card, khung thống kê và ô chỉ số đổi nền trắng `#ffffff`, viền kem `#ebe8d3`.
+- Số liệu thống kê và tab đang chọn dùng xanh rêu `#1f6b45`; gạch tab chọn dùng cam đất `#e9ba3c`.
+
+Liên kết giữa file: màu chỉ áp dụng qua class `trang-ca-nhan` trên `<body>` trong `my-pro5.html`; `style.css` chịu phần định dạng, không cần thay đổi JavaScript.
+
+## 34. Đổi sang combo tím indigo - hồng
+
+- Trong `css/style.css`, thay combo xanh rêu - kem bằng header indigo `#6c5ce7`, ảnh bìa gradient indigo `#6c5ce7` sang hồng `#ff7eb6`, nền lavender rất nhạt `#f8f6ff`.
+- Card dùng nền trắng và viền lavender `#e9e4fa`; tab đang chọn và số liệu dùng indigo; gạch tab dùng vàng `#ffc145`.
+- Nút Thống kê đổi sang nền trắng, chữ indigo và viền lavender.
+- Họa tiết trên ảnh bìa tăng độ hiện diện với màu trắng trong suốt `rgba(255, 255, 255, 0.2)`.
+
+Liên kết giữa file: chỉ cập nhật CSS áp dụng cho `body.trang-ca-nhan`; không ảnh hưởng bảng tin hoặc trang khác.
+
+## 35. Đồng bộ combo indigo - hồng trên toàn bộ website
+
+- Trong `css/style.css`, cập nhật biến màu gốc để màu chủ đạo là indigo `#6c5ce7`, hover indigo đậm `#5848c8`, nền lavender `#f8f6ff`, viền `#e9e4fa`.
+- Header trên tất cả trang dùng nền indigo; nút tiện ích/avatar dùng trắng trong suốt và ô tìm kiếm nền sáng.
+- Trang chủ dùng nền lavender pha hồng nhạt; banner chào mừng và thẻ Góc học tập chuyển sang gradient indigo - hồng; menu điều hướng và chip chủ đề đồng bộ.
+- Trong `css/auth.css`, form đăng nhập/đăng ký đổi tab, nút gửi và trạng thái focus theo cùng bảng màu.
+- Các rule trang cá nhân tiếp tục giữ ảnh bìa indigo - hồng và tab đang chọn có điểm nhấn vàng `#ffc145`.
+
+Liên kết giữa file: biến màu và các component chung nằm trong `style.css`, dùng bởi các trang có stylesheet này; trang đăng nhập tải thêm `auth.css` nên các màu đặc thù form được cập nhật riêng. Không thay đổi JavaScript/HTML.
+
+## 36. Hoàn thiện chuông thông báo
+
+- Trong `js/post.js`, mỗi lượt thích, bình luận, đăng lại hoặc chia sẻ được lưu với trạng thái chưa đọc.
+- Trong `js/main.js`, chuông hiển thị số thông báo chưa đọc liên quan đến bài viết của người đang đăng nhập; danh sách ghi tên người thực hiện, nội dung tương tác và thời gian.
+- Có thể đánh dấu từng mục hoặc toàn bộ là đã đọc. Chọn một thông báo sẽ mở bảng tin và đưa tới bài viết liên quan.
+- Trong `index.html`, `admin.html` và `banbe.html`, đánh dấu nút chuông để dùng chung xử lý; header được tạo động cũng có chuông.
+- Trong `css/style.css`, thêm kiểu cho huy hiệu và bảng thông báo theo màu indigo-lavender của website.
+
+Liên kết giữa file: `post.js` ghi hoạt động vào `KhoDuLieu.hoatDong` trong `data.js`; `main.js` lọc hoạt động theo chủ bài viết, cập nhật trạng thái đã đọc và điều hướng; `index.html`/`admin.html`/`banbe.html` cùng header tạo động cung cấp nút; `style.css` định dạng menu và huy hiệu.
+
+## 37. Làm nút thích tài liệu hoạt động
+
+- Trong `js/document.js`, nút Thích yêu cầu đăng nhập, bật/tắt trạng thái đã thích và cập nhật số lượt thích.
+- Trạng thái và số lượt thích được lưu trong `KhoDuLieu.taiLieu`, nên vẫn giữ nguyên khi tải lại trang.
+- Giao diện nút đổi giữa “Thích” và “Đã thích”, đồng thời hiển thị trạng thái đã bật.
+
+Liên kết giữa file: `document.js` dựng nút cho mỗi tài liệu, xử lý lượt bấm và lưu dữ liệu qua `KhoDuLieu.taiLieu` đã có trong `data.js`; không cần đổi cấu trúc HTML.
