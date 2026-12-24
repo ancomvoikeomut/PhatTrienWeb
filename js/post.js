@@ -1,123 +1,153 @@
-/* Bảng tin, đăng bài & tương tác (thả tim, bình luận, đăng lại, chia sẻ) */
 const trangThaiBangTin = {
-  cheDo: "tat_ca",        // tat_ca | huu_ich | da_luu | trang_ca_nhan
-  tabCaNhan: "bai_viet",  // bai_viet | dang_lai
-  nguoiDungHoSo: null,    // dùng cho my-profile.html
+  cheDo: "tat_ca",
+  tabCaNhan: "bai_viet",
+  nguoiDungHoSo: null,
   tuKhoa: ""
 };
+
 const binhLuanDangMo = new Set();
+const baiMoiTam = { anh: "", tenTep: "" };
 
-const HUY_HIEU_PHAM_VI = {
-  "Công khai": ["cong-khai", "&#127760;"],
-  "Bạn bè": ["ban-be", "&#128101;"],
-  "Chỉ mình tôi": ["rieng-tu", "&#128274;"]
+const QUYEN_SANG_NHAN = {
+  cong_khai: "Công khai",
+  ban_be: "Bạn bè",
+  rieng_tu: "Chỉ mình tôi"
 };
 
-const BIEU_TUONG = {
-  tim: '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>',
-  binhLuan: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
-  dangLai: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
-  chiaSe: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>'
+const BIEU_TUONG_PHAM_VI = {
+  "Công khai": "🌐 Công khai",
+  "Bạn bè": "👥 Bạn bè",
+  "Chỉ mình tôi": "🔒 Chỉ mình tôi"
 };
 
-const diemHuuIch = bai => (bai.luotThich || 0) + (bai.luotDangLai || 0);
-function ghiNhanHoatDong(loai, bai) {
-  const nguoiDung = layNguoiDung();
-  if (!nguoiDung) return;
-  const dsHoatDong = KhoDuLieu.hoatDong.lay();
-  dsHoatDong.push({
-    loai,
-    maBaiViet: bai.ma,
-    maChuBai: bai.maTacGia,
-    maNguoiThucHien: nguoiDung.ma,
-    thoiDiem: Date.now(),
-    daDoc: false
-  });
-  KhoDuLieu.hoatDong.luu(dsHoatDong);
-}
-/* Lọc & hiển thị bảng tin */
+const diemHuuIch = (bai) => (bai.luotThich || 0) + (bai.luotDangLai || 0);
+
 function locBaiViet() {
   const { cheDo, tabCaNhan, nguoiDungHoSo, tuKhoa } = trangThaiBangTin;
   const tu = tuKhoa.trim().toLowerCase();
 
-  const ketQua = KhoDuLieu.baiViet.lay().filter(bai => {
-    if (bai.trangThai === "da_xoa") return false;
+  const ketQua = KhoDuLieu.baiViet.lay().filter((bai) => {
     if (!coTheXemMuc(bai)) return false;
     if (cheDo === "trang_ca_nhan") {
       const cuaHoSo = laCuaNguoiDung(bai, nguoiDungHoSo);
-      return tabCaNhan === "bai_viet" ? cuaHoSo : bai.daDangLai && !cuaHoSo;
+      return tabCaNhan === "bai_viet" ? cuaHoSo : Boolean(bai.daDangLai) && !cuaHoSo;
     }
     if (cheDo === "huu_ich" && diemHuuIch(bai) < 15) return false;
     if (cheDo === "da_luu" && !bai.daLuu) return false;
-    return !tu || [bai.tieuDe, bai.noiDung, bai.chuDe].some(t => t.toLowerCase().includes(tu));
+    if (!tu) return true;
+    return [bai.tieuDe, bai.noiDung, bai.chuDe, bai.tacGia, bai.tenTaiLieu]
+      .filter(Boolean)
+      .some((t) => t.toLowerCase().includes(tu));
   });
 
-  return ketQua.sort(cheDo === "huu_ich" ? (a, b) => diemHuuIch(b) - diemHuuIch(a) : (a, b) => b.ma - a.ma);
+  return ketQua.sort(
+    cheDo === "huu_ich" ? (a, b) => diemHuuIch(b) - diemHuuIch(a) : (a, b) => b.ma - a.ma
+  );
 }
 
-const nutTuongTac = (ham, ma, tieuDe, bieuTuong, soLuong, lop = "") => `
-  <button type="button" class="nut-tuong-tac ${lop}" onclick="${ham}(${ma})" title="${tieuDe}">
-    <svg viewBox="0 0 24 24">${bieuTuong}</svg><span>${soLuong}</span>
-  </button>`;
+function taoHtmlBaiViet(bai, nguoiDung) {
+  const coQuyenSua = Boolean(nguoiDung && (laCuaNguoiDung(bai, nguoiDung) || nguoiDung.vaiTro === "admin"));
+  const dangMoBL = binhLuanDangMo.has(bai.ma);
 
-function htmlBaiViet(bai, nguoiDung) {
-  const [lopHuyHieu, bieuTuongPhamVi] = HUY_HIEU_PHAM_VI[bai.phamVi] || HUY_HIEU_PHAM_VI["Chỉ mình tôi"];
-  const coQuyenSua = nguoiDung && (laCuaNguoiDung(bai, nguoiDung) || nguoiDung.vaiTro === "admin");
+  const chonQuyenHtml = coQuyenSua
+    ? `<select class="chon-quyen-rieng-tu" onchange="capNhatPhamViBaiViet(${bai.ma}, this.value)">
+        ${PHAM_VI.map((pv) => `<option value="${pv}" ${bai.phamVi === pv ? "selected" : ""}>${pv}</option>`).join("")}
+      </select>
+      <button type="button" class="nut nut-nguy-hiem nut-nho nut-xoa-bai" onclick="xoaBaiViet(${bai.ma})">Xóa</button>`
+    : "";
+
+  const anhHtml = bai.hinhAnh
+    ? `<img class="anh-bai-viet" src="${bai.hinhAnh}" alt="Ảnh đính kèm bài viết" />`
+    : "";
+
+  const taiLieuHtml = bai.tenTaiLieu
+    ? `<div class="khung-tai-lieu-bai-viet">
+        <div class="thong-tin-tai-lieu-bai">
+          <strong>📄 ${thoatHtml(bai.tenTaiLieu)}</strong>
+          <span>Tài liệu học tập đính kèm</span>
+        </div>
+        <button type="button" class="nut nut-phu nut-nho" onclick="moTaiLieuBaiViet(${bai.ma})">Mở tệp</button>
+      </div>`
+    : "";
+
+  const dsBinhLuanHtml = (bai.binhLuan || [])
+    .map(
+      (bl) => `
+      <div class="muc-binh-luan">
+        <div class="anh-dai-dien anh-dai-dien-nho">${thoatHtml(chuCaiDau(bl.tacGia))}</div>
+        <div class="bong-bong-binh-luan">
+          <strong>${thoatHtml(bl.tacGia)}</strong>
+          <div class="noi-dung-binh-luan">${thoatHtml(bl.noiDung)}</div>
+        </div>
+      </div>`
+    )
+    .join("");
 
   return `
-    <article class="the-bai-viet" id="bai-viet-${bai.ma}">
+    <article id="bai-viet-${bai.ma}" class="the-khung the-bai-viet">
       <div class="dau-bai-viet">
-        <div class="hop-tac-gia">
-          <div class="anh-dai-dien">${chuCaiDau(bai.tacGia)}</div>
-          <div>
-            ${taoTheNoiNguoiDung(bai.tacGia)}
-            <div class="thong-tin-phu-bai-viet">
-              <span>${bai.thoiGian}</span><span>&bull;</span>
-              <span class="huy-hieu huy-hieu-${lopHuyHieu}" title="${bai.phamVi}">${bieuTuongPhamVi}</span>
+        <div class="tac-gia-bai-viet">
+          <div class="anh-dai-dien">${thoatHtml(chuCaiDau(bai.tacGia))}</div>
+          <div class="thong-tin-tac-gia">
+            ${taoHtmlTheNoiNguoiDung(bai.tacGia)}
+            <div class="dong-phu-bai-viet">
+              <span>${thoatHtml(bai.thoiGian)}</span>
+              <span>•</span>
+              <span>${BIEU_TUONG_PHAM_VI[bai.phamVi] || thoatHtml(bai.phamVi)}</span>
             </div>
           </div>
         </div>
 
-        <div class="nhom-hanh-dong">
-          ${coQuyenSua ? `
-            <select class="nut nut-nho nut-vien" onchange="capNhatPhamViBaiViet(${bai.ma}, this.value)">
-              ${PHAM_VI.map(pv => `<option value="${pv}" ${bai.phamVi === pv ? "selected" : ""}>${pv}</option>`).join("")}
-            </select>
-            <button type="button" class="nut nut-nho nut-nguy-hiem" onclick="xoaBaiViet(${bai.ma})" title="Xóa bài">&#128465;</button>` : ""}
-          <button type="button" class="nut-ba-cham" onclick="batTatMenuBaiViet(${bai.ma})" title="Tùy chọn">&#8943;</button>
-          <div id="menu-tuy-chon-${bai.ma}" class="menu-tuy-chon-bai-viet an">
-            <ul>
-              <li onclick="luuHoacBoLuuBaiViet(${bai.ma})"><span>${bai.daLuu ? "Bỏ lưu" : "Lưu"}</span><span>&#128278;</span></li>
-              <li class="nguy-hiem" onclick="baoCaoBaiViet(${bai.ma})"><span>Báo cáo</span><span>&#9888;</span></li>
-            </ul>
+        <div class="hanh-dong-dau-bai">
+          ${chonQuyenHtml}
+          <button type="button" class="nut-ba-cham" onclick="batTatMenuBaiViet(${bai.ma})">&#8943;</button>
+          <div id="menu-tuy-chon-${bai.ma}" class="menu-tuy-chon-bai-viet">
+            <button type="button" class="nut-menu-bai-viet" onclick="luuHoacBoLuuBaiViet(${bai.ma})">
+              ${bai.daLuu ? "🔖 Bỏ lưu bài viết" : "🔖 Lưu bài viết"}
+            </button>
+            <button type="button" class="nut-menu-bai-viet" onclick="baoCaoBaiViet(${bai.ma})">
+              🚩 Báo cáo vi phạm
+            </button>
           </div>
         </div>
       </div>
 
-      <h2 class="tieu-de-bai-viet">${thoatHtml(bai.tieuDe)}</h2>
-      <p class="noi-dung-bai-viet">${thoatHtml(bai.noiDung)}</p>
-      ${bai.hinhAnh ? `<img src="${bai.hinhAnh}" class="anh-dinh-kem-bai-viet" alt="Ảnh đính kèm" />` : ""}
-      ${bai.tenTaiLieu ? `
-        <div class="tep-dinh-kem-bai-viet">
-          <span><strong>&#128196; Tài liệu:</strong> ${thoatHtml(bai.tenTaiLieu)}</span>
-          <button type="button" class="nut nut-nho nut-vien" onclick="moTaiLieuBaiViet(${bai.ma})">Mở xem</button>
-        </div>` : ""}
+      ${bai.tieuDe ? `<h3 class="tieu-de-bai-viet">${thoatHtml(bai.tieuDe)}</h3>` : ""}
+      <div class="noi-dung-bai-viet">${thoatHtml(bai.noiDung)}</div>
+      ${anhHtml}
+      ${taiLieuHtml}
 
-      <div class="thanh-tuong-tac-bai-viet">
-        ${nutTuongTac("thaTimBaiViet", bai.ma, "Thả tim", BIEU_TUONG.tim, bai.luotThich || 0, bai.daThich ? "da-thich" : "")}
-        ${nutTuongTac("batTatKhungBinhLuan", bai.ma, "Bình luận", BIEU_TUONG.binhLuan, bai.binhLuan.length)}
-        ${nutTuongTac("dangLaiBaiViet", bai.ma, "Đăng lại", BIEU_TUONG.dangLai, bai.luotDangLai || 0, bai.daDangLai ? "da-dang-lai" : "")}
-        ${nutTuongTac("chiaSeBaiViet", bai.ma, "Chia sẻ", BIEU_TUONG.chiaSe, bai.luotChiaSe || 0)}
+      <div class="thanh-tuong-tac">
+        <button type="button" class="nut-tuong-tac ${bai.daThich ? "da-thich" : ""}" onclick="thaTimBaiViet(${bai.ma})">
+          <img src="${bai.daThich ? "images/tim-do.png" : "images/tim.png"}" alt="Thích" />
+          <span>${bai.luotThich || 0}</span>
+        </button>
+
+        <button type="button" class="nut-tuong-tac" onclick="batTatKhungBinhLuan(${bai.ma})">
+          <img src="images/binh-luan.png" alt="Bình luận" />
+          <span>${(bai.binhLuan || []).length}</span>
+        </button>
+
+        <button type="button" class="nut-tuong-tac ${bai.daDangLai ? "da-dang-lai" : ""}" onclick="dangLaiBaiViet(${bai.ma})">
+          <img src="${bai.daDangLai ? "images/dang-lai-xanh.png" : "images/dang-lai.png"}" alt="Đăng lại" />
+          <span>${bai.luotDangLai || 0}</span>
+        </button>
+
+        <button type="button" class="nut-tuong-tac" onclick="chiaSeBaiViet(${bai.ma})">
+          <img src="images/chia-se.png" alt="Chia sẻ" />
+          <span>${bai.luotChiaSe || 0}</span>
+        </button>
       </div>
 
-      <div class="khu-vuc-binh-luan ${binhLuanDangMo.has(bai.ma) ? "" : "an"}">
-        ${bai.binhLuan.map(bl => `<div class="muc-binh-luan"><strong>${thoatHtml(bl.tacGia)}:</strong> ${thoatHtml(bl.noiDung)}</div>`).join("")}
-        <form class="hang-bieu-mau" onsubmit="guiBinhLuan(event, ${bai.ma})">
-          <input type="text" id="oNhapBinhLuan-${bai.ma}" class="o-nhap-lieu" placeholder="Viết bình luận..." />
+      <div class="hop-chua-binh-luan ${dangMoBL ? "dang-mo" : ""}">
+        ${dsBinhLuanHtml}
+        <form class="bieu-mau-binh-luan" onsubmit="return guiBinhLuan(${bai.ma})">
+          <input type="text" id="oNhapBinhLuan-${bai.ma}" class="o-nhap-binh-luan" placeholder="Viết bình luận học tập..." />
           <button type="submit" class="nut nut-chinh nut-nho">Gửi</button>
         </form>
       </div>
-    </article>`;
+    </article>
+  `;
 }
 
 function hienThiBangTin() {
@@ -128,72 +158,60 @@ function hienThiBangTin() {
   document.getElementById("theTaoBaiViet")?.classList.toggle("an", !nguoiDung);
 
   const danhSach = locBaiViet();
-  const chuaCoBaiNao = KhoDuLieu.baiViet.lay().length === 0;
-  const dangXemBangTinChinh =
-    trangThaiBangTin.cheDo === "tat_ca" &&
-    !trangThaiBangTin.tuKhoa.trim();
-  const laTabDangLai = trangThaiBangTin.cheDo === "trang_ca_nhan" && trangThaiBangTin.tabCaNhan === "dang_lai";
-  const noiDungRong = laTabDangLai
-    ? `<div class="the-noi-dung chu-giua chu-mo">Chưa đăng lại bài viết nào.</div>`
-    : chuaCoBaiNao && dangXemBangTinChinh
-      ? `<section class="the-noi-dung trang-thai-rong chu-giua" aria-live="polite">
-          <div class="bieu-tuong-trang-thai-rong" aria-hidden="true">&#128161;</div>
-          <h2>Chưa có bài thảo luận nào</h2>
-          <p>Hãy là người đầu tiên chia sẻ điều thú vị với cộng đồng nhé!</p>
-        </section>`
-      : `<div class="the-noi-dung chu-giua chu-mo">Không có bài thảo luận nào phù hợp.</div>`;
+  if (!danhSach.length) {
+    const laTabDangLai = trangThaiBangTin.cheDo === "trang_ca_nhan" && trangThaiBangTin.tabCaNhan === "dang_lai";
+    khung.innerHTML = `
+      <div class="the-khung the-trong">
+        <h3>${laTabDangLai ? "Chưa đăng lại bài viết nào" : "Chưa có bài thảo luận phù hợp"}</h3>
+        <p>Hãy thử đổi bộ lọc hoặc chia sẻ kiến thức mới với cộng đồng Edu.</p>
+      </div>`;
+    return;
+  }
 
-  khung.innerHTML = danhSach.length
-    ? danhSach.map(bai => htmlBaiViet(bai, nguoiDung)).join("")
-    : noiDungRong;
+  khung.innerHTML = danhSach.map((bai) => taoHtmlBaiViet(bai, nguoiDung)).join("");
 }
 
-/* Tương tác với bài viết */
 function suaBai(ma, hamSua) {
   if (!yeuCauDangNhap()) return;
   const ds = KhoDuLieu.baiViet.lay();
-  const bai = ds.find(b => b.ma === ma);
+  const bai = ds.find((b) => b.ma === ma);
   if (!bai) return;
   hamSua(bai);
   KhoDuLieu.baiViet.luu(ds);
   hienThiBangTin();
 }
 
-const capNhatPhamViBaiViet = (ma, phamVi) => suaBai(ma, b => { b.phamVi = phamVi; });
-const luuHoacBoLuuBaiViet = ma => suaBai(ma, b => { b.daLuu = !b.daLuu; });
-const thaTimBaiViet = ma => suaBai(ma, b => {
-  b.daThich = !b.daThich;
-  if (b.daThich) {
-  ghiNhanHoatDong("thich", b);
-  }
-  b.luotThich = (b.luotThich || 0) + (b.daThich ? 1 : -1);
-});
-const dangLaiBaiViet = ma => suaBai(ma, b => {
-  b.daDangLai = !b.daDangLai;
-  if (b.daDangLai) {
-  ghiNhanHoatDong("dang_lai", b);
-}
-  b.luotDangLai = (b.luotDangLai || 0) + (b.daDangLai ? 1 : -1);
-});
+const capNhatPhamViBaiViet = (ma, phamVi) => suaBai(ma, (b) => { b.phamVi = phamVi; });
+const luuHoacBoLuuBaiViet = (ma) => suaBai(ma, (b) => { b.daLuu = !b.daLuu; });
+const thaTimBaiViet = (ma) =>
+  suaBai(ma, (b) => {
+    b.daThich = !b.daThich;
+    b.luotThich = Math.max(0, (b.luotThich || 0) + (b.daThich ? 1 : -1));
+  });
+const dangLaiBaiViet = (ma) =>
+  suaBai(ma, (b) => {
+    b.daDangLai = !b.daDangLai;
+    b.luotDangLai = Math.max(0, (b.luotDangLai || 0) + (b.daDangLai ? 1 : -1));
+  });
 
 function chiaSeBaiViet(ma) {
-  let tieuDe;
-  suaBai(ma, b => {
+  let tieuDe = "";
+  suaBai(ma, (b) => {
     b.luotChiaSe = (b.luotChiaSe || 0) + 1;
-    tieuDe = b.tieuDe;
-    ghiNhanHoatDong("chia_se", b);
+    tieuDe = b.tieuDe || "Bài thảo luận Edu";
   });
-  if (tieuDe) alert(`Đã sao chép liên kết chia sẻ bài viết "${tieuDe}"!`);
+  if (tieuDe) alert(`Đã sao chép liên kết chia sẻ "${tieuDe}"!`);
 }
 
 function xoaBaiViet(ma) {
   if (!yeuCauDangNhap()) return;
-  KhoDuLieu.baiViet.luu(KhoDuLieu.baiViet.lay().filter(b => b.ma !== ma));
+  KhoDuLieu.baiViet.luu(KhoDuLieu.baiViet.lay().filter((b) => b.ma !== ma));
   hienThiBangTin();
 }
 
 function moTaiLieuBaiViet(ma) {
-  alert("Mở tài liệu: " + KhoDuLieu.baiViet.lay().find(b => b.ma === ma)?.tenTaiLieu);
+  const bai = KhoDuLieu.baiViet.lay().find((b) => b.ma === ma);
+  if (bai?.tenTaiLieu) alert(`Đang mở tài liệu: ${bai.tenTaiLieu}`);
 }
 
 function batTatKhungBinhLuan(ma) {
@@ -203,146 +221,166 @@ function batTatKhungBinhLuan(ma) {
   document.getElementById(`oNhapBinhLuan-${ma}`)?.focus();
 }
 
-function guiBinhLuan(event, ma) {
-  event.preventDefault();
-  const noiDung = document.getElementById(`oNhapBinhLuan-${ma}`).value.trim();
-  if (!noiDung) {
-    alert("Vui lòng nhập nội dung bình luận.");
-    return;
-  }
+function guiBinhLuan(ma) {
+  if (!yeuCauDangNhap()) return false;
+  const oNhap = document.getElementById(`oNhapBinhLuan-${ma}`);
+  const noiDung = (oNhap?.value || "").trim();
+  if (!noiDung) return false;
   binhLuanDangMo.add(ma);
-  suaBai(ma, b => {
+  suaBai(ma, (b) => {
+    b.binhLuan = b.binhLuan || [];
     b.binhLuan.push({ ma: Date.now(), tacGia: layNguoiDung().hoTen, noiDung });
-    ghiNhanHoatDong("binh_luan", b);
   });
+  return false;
 }
 
 function baoCaoBaiViet(ma) {
   if (!yeuCauDangNhap()) return;
   const lyDo = prompt("Nhập lý do báo cáo bài thảo luận này:", "Nội dung không phù hợp");
   if (!lyDo) return;
-  const bai = KhoDuLieu.baiViet.lay().find(b => b.ma === ma);
+  const bai = KhoDuLieu.baiViet.lay().find((b) => b.ma === ma);
   const ds = KhoDuLieu.baoCao.lay();
   ds.unshift({
-    ma: Date.now(), loaiMucTieu: "Bài thảo luận", maMucTieu: ma,
-    tieuDe: bai ? bai.tieuDe : "Bài viết #" + ma, tacGia: bai ? bai.tacGia : "Thành viên",
-    lyDo, nguoiBaoCao: layNguoiDung().hoTen, mucUuTien: "Cao", trangThai: "cho_xu_ly"
+    ma: Date.now(),
+    loaiMucTieu: "Bài thảo luận",
+    maMucTieu: ma,
+    tieuDe: bai ? bai.tieuDe || bai.noiDung.slice(0, 50) : `Bài viết #${ma}`,
+    tacGia: bai ? bai.tacGia : "Thành viên",
+    lyDo,
+    nguoiBaoCao: layNguoiDung().hoTen,
+    mucUuTien: "Cao",
+    trangThai: "cho_xu_ly"
   });
   KhoDuLieu.baoCao.luu(ds);
-  alert("Đã gửi báo cáo tới Người kiểm duyệt!");
+  alert("Đã gửi báo cáo tới Quản trị viên kiểm duyệt!");
 }
 
-function locBangTinTheoCheDo(cheDo) {
+function chonBoLocBangTin(cheDo) {
   if (cheDo === "da_luu" && !yeuCauDangNhap()) return;
   trangThaiBangTin.cheDo = cheDo;
+  document.getElementById("mucTrangChu")?.classList.toggle("dang-chon", cheDo === "tat_ca");
+  document.getElementById("mucHuuIch")?.classList.toggle("dang-chon", cheDo === "huu_ich");
+  document.getElementById("mucDaLuu")?.classList.toggle("dang-chon", cheDo === "da_luu");
   hienThiBangTin();
-}
-
-/*  Menu ba chấm của bài viết */
-function dongMenuBaiViet() {
-  document.querySelectorAll(".menu-tuy-chon-bai-viet").forEach(menu => menu.classList.add("an"));
 }
 
 function batTatMenuBaiViet(ma) {
   const menu = document.getElementById(`menu-tuy-chon-${ma}`);
-  const seMo = menu.classList.contains("an");
-  dongMenuBaiViet();
-  menu.classList.toggle("an", !seMo);
+  if (!menu) return;
+  const seMo = !menu.classList.contains("dang-mo");
+  document.querySelectorAll(".menu-tuy-chon-bai-viet").forEach((m) => m.classList.remove("dang-mo"));
+  if (seMo) menu.classList.add("dang-mo");
 }
-
-/* Đăng bài mới */
-const baiMoi = { phamVi: "Công khai", anh: "", tenTep: "" };
 
 function moHopThoaiDangBai() {
   if (!yeuCauDangNhap()) return;
-  document.getElementById("nenDangBai").classList.add("dang-mo");
-  document.getElementById("oNhapNoiDungBai").focus();
+  const nguoiDung = layNguoiDung();
+  const tenTacGia = document.getElementById("tenTacGiaDangBai");
+  if (tenTacGia) tenTacGia.textContent = nguoiDung.hoTen;
+  document.getElementById("nenDangBai")?.classList.add("dang-mo");
+  document.getElementById("oNhapNoiDungBai")?.focus();
 }
 
-const dongHopThoaiDangBai = () => document.getElementById("nenDangBai").classList.remove("dang-mo");
-
-function batTatMenuDoiTuong() {
-  document.getElementById("menuChonDoiTuong").classList.toggle("an");
+function xuLyChonAnhBaiViet() {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
+  input.onchange = () => {
+    const tep = input.files?.[0];
+    if (!tep) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      baiMoiTam.anh = e.target.result;
+      const img = document.getElementById("anhXemTruoc");
+      if (img) img.src = baiMoiTam.anh;
+      document.getElementById("hopXemTruocAnh")?.classList.remove("an");
+    };
+    reader.readAsDataURL(tep);
+  };
+  input.click();
 }
 
-function chonDoiTuongBaiViet(phamVi) {
-  baiMoi.phamVi = phamVi;
-  document.getElementById("nutChonDoiTuong").textContent = phamVi;
+function xoaAnhDinhKem() {
+  baiMoiTam.anh = "";
+  const img = document.getElementById("anhXemTruoc");
+  if (img) img.src = "";
+  document.getElementById("hopXemTruocAnh")?.classList.add("an");
 }
 
-function veXemTruocTep() {
-  const { anh, tenTep } = baiMoi;
-  document.getElementById("khungXemTruocTep").classList.toggle("an", !anh && !tenTep);
-  document.getElementById("hopXemTruocAnh").classList.toggle("an", !anh);
-  document.getElementById("hopXemTruocTaiLieu").classList.toggle("an", !tenTep);
-  document.getElementById("anhXemTruoc").src = anh;
-  document.getElementById("tenTepXemTruoc").textContent = tenTep;
-}
-
-/* Mỗi bài chỉ đính kèm một ảnh hoặc một tài liệu */
-function xuLyTaiTepDinhKem(event, loai) {
-  const tep = event.target.files[0];
-  event.target.value = "";
+function xuLyChonTepDinhKem() {
+  const input = document.getElementById("chonTepDinhKem");
+  const tep = input?.files?.[0];
   if (!tep) return;
-  baiMoi.anh = "";
-  baiMoi.tenTep = loai === "tep" ? tep.name : "";
-  veXemTruocTep();
-  if (loai === "anh") {
-    const boDoc = new FileReader();
-    boDoc.onload = e => { baiMoi.anh = e.target.result; veXemTruocTep(); };
-    boDoc.readAsDataURL(tep);
-  }
+  baiMoiTam.tenTep = tep.name;
+  const tenEl = document.getElementById("tenTepDinhKem");
+  if (tenEl) tenEl.textContent = `📄 ${tep.name}`;
+  document.getElementById("theTepDinhKem")?.classList.remove("an");
 }
 
 function xoaTepDinhKem() {
-  baiMoi.anh = baiMoi.tenTep = "";
-  veXemTruocTep();
+  baiMoiTam.tenTep = "";
+  const input = document.getElementById("chonTepDinhKem");
+  if (input) input.value = "";
+  document.getElementById("theTepDinhKem")?.classList.add("an");
 }
 
-function xuLyGuiBaiVietMoi(event) {
-  event.preventDefault();
-  if (!yeuCauDangNhap()) return;
-  const noiDung = event.target.oNhapNoiDungBai.value.trim();
-  if (!noiDung) {
-    alert("Vui lòng nhập nội dung bài viết.");
-    return;
+function xuLyGuiBaiVietMoi() {
+  if (!yeuCauDangNhap()) return false;
+  const oNoiDung = document.getElementById("oNhapNoiDungBai");
+  const noiDung = (oNoiDung?.value || "").trim();
+  if (!noiDung && !baiMoiTam.anh && !baiMoiTam.tenTep) {
+    alert("Vui lòng nhập nội dung hoặc đính kèm ảnh/tài liệu trước khi đăng.");
+    return false;
   }
+
   const nguoiDung = layNguoiDung();
+  const maQuyen = document.getElementById("chonQuyenDangBai")?.value || "cong_khai";
   const ds = KhoDuLieu.baiViet.lay();
-  const thoiDiemTao = Date.now();
 
   ds.unshift({
-    ...BAI_NEN, huuIch: false, ma: thoiDiemTao, maTacGia: nguoiDung.ma, tacGia: nguoiDung.hoTen,
-    thoiGian: "Vừa xong", ngayTao:thoiDiemTao, tieuDe: "Bài viết mới", noiDung,
-    chuDe: "Khác", phamVi: baiMoi.phamVi, luotThich: 0, luotDangLai: 0, luotChiaSe: 0,
-    tenTaiLieu: baiMoi.tenTep, hinhAnh: baiMoi.anh, binhLuan: []
+    ...BAI_NEN,
+    huuIch: false,
+    ma: Date.now(),
+    maTacGia: nguoiDung.ma,
+    tacGia: nguoiDung.hoTen,
+    thoiGian: "Vừa xong",
+    tieuDe: "",
+    noiDung,
+    chuDe: "Thảo luận",
+    phamVi: QUYEN_SANG_NHAN[maQuyen] || "Công khai",
+    luotThich: 0,
+    luotDangLai: 0,
+    luotChiaSe: 0,
+    tenTaiLieu: baiMoiTam.tenTep,
+    hinhAnh: baiMoiTam.anh,
+    binhLuan: []
   });
-  KhoDuLieu.baiViet.luu(ds);
 
-  event.target.reset();
+  KhoDuLieu.baiViet.luu(ds);
+  if (oNoiDung) oNoiDung.value = "";
+  xoaAnhDinhKem();
   xoaTepDinhKem();
-  chonDoiTuongBaiViet("Công khai");
-  dongHopThoaiDangBai();
+  dongHopThoai("nenDangBai");
+  hienThiBangTin();
+  return false;
+}
+
+function xuLyTimKiemTrucTiep() {
+  const oTimKiem = document.getElementById("oTimKiemDauTrang");
+  trangThaiBangTin.tuKhoa = oTimKiem?.value || "";
   hienThiBangTin();
 }
 
-document.addEventListener("click", e => {
-  if (!e.target.closest(".nut-ba-cham")) dongMenuBaiViet();
-  if (!e.target.closest("#nutChonDoiTuong")) document.getElementById("menuChonDoiTuong")?.classList.add("an");
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".hanh-dong-dau-bai")) {
+    document.querySelectorAll(".menu-tuy-chon-bai-viet").forEach((m) => m.classList.remove("dang-mo"));
+  }
 });
 
 document.addEventListener("DOMContentLoaded", () => {
   const oTimKiem = document.getElementById("oTimKiemDauTrang");
-  if (oTimKiem) {
-    trangThaiBangTin.tuKhoa = oTimKiem.value = new URLSearchParams(location.search).get("tuKhoa") || "";
-    oTimKiem.oninput = e => { trangThaiBangTin.tuKhoa = e.target.value; hienThiBangTin(); };
-  }
+  const tuKhoaUrl = new URLSearchParams(location.search).get("tuKhoa") || "";
+  if (oTimKiem && tuKhoaUrl) oTimKiem.value = tuKhoaUrl;
+  trangThaiBangTin.tuKhoa = tuKhoaUrl;
   hienThiBangTin();
-  const maBaiVietTuUrl = decodeURIComponent(location.hash.slice(1));
-  if (maBaiVietTuUrl.startsWith("bai-viet-")) {
-    document.getElementById(maBaiVietTuUrl)?.scrollIntoView({
-      behavior: "smooth",
-      block: "center"
-    });
-  }
 });

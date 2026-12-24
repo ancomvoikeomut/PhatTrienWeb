@@ -1,63 +1,68 @@
-const NHAN_TRANG_THAI = { cho_xu_ly: "Chờ xử lý", da_duyet: "Đã duyệt", can_sua: "Yêu cầu sửa", da_xoa: "Đã loại bỏ" };
+const NHAN_TRANG_THAI_ADMIN = {
+  cho_xu_ly: { chu: "Chờ xử lý", lop: "nhan-cho" },
+  da_duyet: { chu: "Đã duyệt", lop: "nhan-duyet" },
+  can_sua: { chu: "Yêu cầu sửa", lop: "nhan-cho" },
+  da_xoa: { chu: "Đã loại bỏ", lop: "nhan-tu-choi" }
+};
 
 function hienThiBangKiemDuyet() {
-  if (layNguoiDung()?.vaiTro !== "admin") return void (location.href = "login.html?tab=dang-nhap");
-  document.getElementById("noiDungBangKiemDuyet").classList.remove("an");
+  if (layNguoiDung()?.vaiTro !== "admin") {
+    location.href = "login.html?tab=dang-nhap";
+    return;
+  }
 
   const dsBai = KhoDuLieu.baiViet.lay();
   const dsBaoCao = KhoDuLieu.baoCao.lay();
-  const dsBaoCaoCho = dsBaoCao.filter(
-    baoCao => baoCao.trangThai === "cho_xu_ly"
-  );
-  datSo("soBaoCaoCho", dsBaoCaoCho.length);
-  datSo("soTongBaiViet", dsBai.filter(b => b.trangThai !== "da_xoa").length);
-  datSo("soTongTaiLieu", KhoDuLieu.taiLieu.lay().length);
-  datSo("soBaiHuuIch", dsBai.filter(b => b.huuIch).length);
 
-  const nutXuLy = (lop, quyetDinh, nhan, ma) =>
-    `<button type="button" class="nut nut-nho ${lop}" onclick="xuLyBaoCaoKiemDuyet(${ma}, '${quyetDinh}')">${nhan}</button>`;
+  document.getElementById("soBaiThaoLuanAdmin").textContent = dsBai.filter((b) => b.trangThai !== "da_xoa").length;
+  document.getElementById("soTaiLieuAdmin").textContent = KhoDuLieu.taiLieu.lay().length;
+  document.getElementById("soBaoCaoChoAdmin").textContent = dsBaoCao.filter((bc) => bc.trangThai === "cho_xu_ly").length;
+  document.getElementById("soNoiDungHuuIchAdmin").textContent = dsBai.filter((b) => b.huuIch).length;
 
-  const cacHangBaoCao = dsBaoCaoCho.map(bc => `
-    <tr>
-      <td><span class="huy-hieu huy-hieu-chu-de">${bc.loaiMucTieu}</span></td>
-      <td>
-        <strong>${thoatHtml(bc.tieuDe)}</strong>
-        <div class="thong-tin-bao-cao">
-          Tác giả: ${taoTheNoiNguoiDung(bc.tacGia)} &bull; Báo cáo bởi: ${taoTheNoiNguoiDung(bc.nguoiBaoCao)}
-        </div>
-      </td>
-      <td>${thoatHtml(bc.lyDo)}</td>
-      <td><span class="huy-hieu ${bc.mucUuTien === "Cao" ? "huy-hieu-nguy-hiem" : "huy-hieu-ban-be"}">${bc.mucUuTien}</span></td>
-      <td><span class="huy-hieu huy-hieu-cong-khai">${NHAN_TRANG_THAI[bc.trangThai] || bc.trangThai}</span></td>
-      <td>
-        <div class="nhom-hanh-dong">
-          ${nutXuLy("nut-thanh-cong", "da_duyet", "&#10004; Duyệt", bc.ma)}
-          ${nutXuLy("nut-canh-bao", "can_sua", "&#9998; Yêu cầu sửa", bc.ma)}
-          ${nutXuLy("nut-nguy-hiem", "da_xoa", "&#128465; Loại bỏ", bc.ma)}
-        </div>
-      </td>
-    </tr>`).join("");
+  const thanBang = document.getElementById("thanBangKiemDuyet");
+  if (!thanBang) return;
 
-  document.getElementById("thanBangHangChoKiemDuyet").innerHTML = cacHangBaoCao || `
-    <tr>
-      <td colspan="6" class="chu-giua chu-mo">Không có báo cáo đang chờ xử lý.</td>
-    </tr>`;
+  thanBang.innerHTML = dsBaoCao
+    .map((bc) => {
+      const trangThai = NHAN_TRANG_THAI_ADMIN[bc.trangThai] || { chu: bc.trangThai, lop: "nhan-cho" };
+      const lopUuTien = bc.mucUuTien === "Cao" ? "nhan-uu-tien-cao" : "nhan-uu-tien-tb";
+
+      return `
+        <tr>
+          <td><strong>${thoatHtml(bc.tieuDe)}</strong></td>
+          <td>${thoatHtml(bc.tacGia)}</td>
+          <td>${thoatHtml(bc.nguoiBaoCao)}</td>
+          <td>${thoatHtml(bc.lyDo)}</td>
+          <td><span class="nhan-trang-thai ${lopUuTien}">${thoatHtml(bc.mucUuTien)}</span></td>
+          <td><span class="nhan-trang-thai ${trangThai.lop}">${trangThai.chu}</span></td>
+          <td>
+            <div class="nhom-nut-kiem-duyet">
+              <button type="button" class="nut nut-xanh-la nut-nho" onclick="xuLyBaoCaoKiemDuyet(${bc.ma}, 'da_duyet')">Duyệt</button>
+              <button type="button" class="nut nut-phu nut-nho" onclick="xuLyBaoCaoKiemDuyet(${bc.ma}, 'can_sua')">Yêu cầu sửa</button>
+              <button type="button" class="nut nut-nguy-hiem nut-nho" onclick="xuLyBaoCaoKiemDuyet(${bc.ma}, 'da_xoa')">Loại bỏ</button>
+            </div>
+          </td>
+        </tr>`;
+    })
+    .join("");
 }
 
 function xuLyBaoCaoKiemDuyet(maBaoCao, quyetDinh) {
   const dsBaoCao = KhoDuLieu.baoCao.lay();
-  const baoCao = dsBaoCao.find(bc => bc.ma === maBaoCao);
+  const baoCao = dsBaoCao.find((bc) => bc.ma === maBaoCao);
   if (!baoCao) return;
+
   baoCao.trangThai = quyetDinh;
   KhoDuLieu.baoCao.luu(dsBaoCao);
 
   const dsBai = KhoDuLieu.baiViet.lay();
-  const bai = dsBai.find(b => b.ma === baoCao.maMucTieu);
+  const bai = dsBai.find((b) => b.ma === baoCao.maMucTieu);
   if (bai) {
     bai.trangThai = quyetDinh;
     if (quyetDinh === "da_duyet") bai.huuIch = true;
     KhoDuLieu.baiViet.luu(dsBai);
   }
+
   hienThiBangKiemDuyet();
 }
 
