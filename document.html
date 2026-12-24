@@ -1,24 +1,20 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kho tài liệu học tập - Edu</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
+
 <body>
   <header class="thanh-dau-trang">
     <div class="khung-dau-trang">
       <div class="dau-trang-trai">
         <form class="hop-tim-kiem" onsubmit="return xuLyTimKiemDauTrang()">
           <img class="icon-tim-kiem" src="images/tim-kiem.png" alt="Tìm kiếm" />
-          <input
-            type="text"
-            id="oTimKiemDauTrang"
-            class="o-tim-kiem"
-            placeholder="Tìm kiếm bài viết, tài liệu..."
-            
-          />
+          <input type="text" id="oTimKiemDauTrang" class="o-tim-kiem" placeholder="Tìm kiếm bài viết, tài liệu..." />
         </form>
       </div>
 
@@ -29,34 +25,19 @@
       </div>
 
       <div class="dau-trang-phai">
-        <button
-          type="button"
-          id="nutTienIch"
-          class="nut-tron-dieu-huong"
-          title="Menu tiện ích"
-          onclick="batTatBangTha('TienIch')"
-        >
+        <button type="button" id="nutTienIch" class="nut-tron-dieu-huong" title="Menu tiện ích"
+          onclick="batTatBangTha('TienIch')">
           <img id="iconTienIch" class="icon-dieu-huong" src="images/menu-tien-ich.png" alt="Tiện ích" />
         </button>
 
-        <button
-          type="button"
-          id="nutThongBao"
-          class="nut-tron-dieu-huong"
-          title="Thông báo"
-          onclick="batTatBangTha('ThongBao')"
-        >
+        <button type="button" id="nutThongBao" class="nut-tron-dieu-huong" title="Thông báo"
+          onclick="batTatBangTha('ThongBao')">
           <img id="iconThongBao" class="icon-dieu-huong" src="images/thong-bao.png" alt="Thông báo" />
           <span id="huyHieuThongBao" class="huy-hieu-do an">0</span>
         </button>
 
-        <button
-          type="button"
-          id="nutTaiKhoan"
-          class="nut-anh-dai-dien"
-          title="Tài khoản"
-          onclick="batTatBangTha('TaiKhoan')"
-        >
+        <button type="button" id="nutTaiKhoan" class="nut-anh-dai-dien" title="Tài khoản"
+          onclick="batTatBangTha('TaiKhoan')">
           <span class="anh-dai-dien khung-avatar-nguoi-dung">
             <img class="avatar-hinh an" alt="Ảnh đại diện" />
             <span class="avatar-chu an"></span>
@@ -122,12 +103,8 @@
               </span>
             </a>
             <div class="duong-ke-ngang"></div>
-            <button
-              type="button"
-              id="nutXemTrangCaNhanNhanh"
-              class="nut-xem-ho-so"
-              onclick="chuyenTrangBaoVe('my-profile.html')"
-            >
+            <button type="button" id="nutXemTrangCaNhanNhanh" class="nut-xem-ho-so"
+              onclick="chuyenTrangBaoVe('my-profile.html')">
               Xem tất cả trang cá nhân
             </button>
           </div>
@@ -165,7 +142,36 @@
         </div>
         <a class="nut nut-chinh" href="index.html">&#8592; Về Trang chủ</a>
       </div>
+      <div class="the-khung thanh-cong-cu-tai-lieu">
+        <div class="nhom-tab-tai-lieu">
+          <button type="button" id="tabTaiLieuTatCa" class="nut nut-chinh nut-nho"
+            onclick="chonTabTaiLieu('tat_ca')">Tất cả</button>
+          <button type="button" id="tabTaiLieuDaLuu" class="nut nut-phu nut-nho" onclick="chonTabTaiLieu('da_luu')">Đã
+            lưu</button>
+          <button type="button" class="nut nut-xanh-la nut-nho" onclick="moHopThoaiChiaSeTaiLieu()">+ Chia sẻ tài
+            liệu</button>
+        </div>
 
+        <div class="nhom-loc-tai-lieu">
+          <input type="text" id="oTimTaiLieu" class="o-nhap-lieu" placeholder="Tìm theo tên, tác giả, chủ đề..."
+            oninput="hienThiKhoTaiLieu()" />
+
+          <select id="locChuDeTaiLieu" class="o-nhap-lieu" onchange="hienThiKhoTaiLieu()">
+            <option value="tat_ca">Tất cả chủ đề</option>
+            <option value="JavaScript">JavaScript</option>
+            <option value="HTML/CSS">HTML/CSS</option>
+            <option value="Python">Python</option>
+            <option value="Khác">Khác</option>
+          </select>
+
+          <select id="sapXepTaiLieu" class="o-nhap-lieu" onchange="hienThiKhoTaiLieu()">
+            <option value="moi_nhat">Mới nhất</option>
+            <option value="cu_nhat">Cũ nhất</option>
+            <option value="luot_thich">Nhiều lượt thích</option>
+            <option value="luot_tai">Nhiều lượt tải</option>
+          </select>
+        </div>
+      </div>
       <div id="luoiTheTaiLieu" class="luoi-the-tai-lieu"></div>
     </section>
   </main>
@@ -193,12 +199,7 @@
       </div>
 
       <div class="thanh-cong-cu-thong-ke">
-        <button
-          type="button"
-          id="nutChonKyThongKe"
-          class="nut-chon-ky-thong-ke"
-          onclick="batTatMenuKyThongKe()"
-        >
+        <button type="button" id="nutChonKyThongKe" class="nut-chon-ky-thong-ke" onclick="batTatMenuKyThongKe()">
           7 ngày qua &#9662;
         </button>
 
@@ -248,9 +249,68 @@
       </div>
     </div>
   </div>
+  <div id="nenChiaSeTaiLieu" class="nen-mo">
+    <div class="hop-thoai">
+      <div class="dau-hop-thoai">
+        <h3>Chia sẻ tài liệu mới</h3>
+        <button type="button" class="nut-dong-hop-thoai" onclick="dongHopThoai('nenChiaSeTaiLieu')">&times;</button>
+      </div>
+      <form onsubmit="return xuLyChiaSeTaiLieu(event)">
+        <div class="nhom-truong">
+          <label>Tiêu đề tài liệu</label>
+          <input type="text" id="tlTieuDe" class="o-nhap-lieu" placeholder="Ví dụ: Đề cương ôn tập JS" />
+        </div>
+        <div class="nhom-truong">
+          <label>Chủ đề</label>
+          <select id="tlDanhMuc" class="o-nhap-lieu">
+            <option value="JavaScript">JavaScript</option>
+            <option value="HTML/CSS">HTML/CSS</option>
+            <option value="Python">Python</option>
+            <option value="Khác">Khác</option>
+          </select>
+        </div>
+        <div class="nhom-truong">
+          <label>Định dạng</label>
+          <select id="tlDinhDang" class="o-nhap-lieu">
+            <option value="PDF">PDF</option>
+            <option value="Slide">Slide</option>
+            <option value="Word">Word</option>
+            <option value="TXT">TXT</option>
+          </select>
+        </div>
+        <div class="nhom-truong">
+          <label>Phạm vi hiển thị</label>
+          <select id="tlPhamVi" class="o-nhap-lieu">
+            <option value="Công khai">Công khai</option>
+            <option value="Bạn bè">Bạn bè</option>
+            <option value="Chỉ mình tôi">Chỉ mình tôi</option>
+          </select>
+        </div>
+        <div class="nhom-truong">
+          <label>Chọn tệp đính kèm (tùy chọn, nên dưới 1MB)</label>
+          <input type="file" id="tlTepDinhKem" class="o-nhap-lieu" />
+        </div>
+        <div class="chan-hop-thoai">
+          <button type="button" class="nut nut-phu" onclick="dongHopThoai('nenChiaSeTaiLieu')">Hủy</button>
+          <button type="submit" class="nut nut-chinh">Đăng tài liệu</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
+
+  <div id="nenXemTaiLieu" class="nen-mo">
+    <div class="hop-thoai hop-thoai-thong-ke">
+      <div class="dau-hop-thoai">
+        <h3 id="xemTlTieuDe">Xem tài liệu</h3>
+        <button type="button" class="nut-dong-hop-thoai" onclick="dongHopThoai('nenXemTaiLieu')">&times;</button>
+      </div>
+      <div id="xemTlNoiDung"></div>
+    </div>
+  </div>
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>
   <script src="js/document.js"></script>
 </body>
+
 </html>

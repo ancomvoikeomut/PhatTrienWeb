@@ -332,3 +332,32 @@ Liên kết giữa file: `post.js` ghi hoạt động vào `KhoDuLieu.hoatDong` 
 - Giao diện nút đổi giữa “Thích” và “Đã thích”, đồng thời hiển thị trạng thái đã bật.
 
 Liên kết giữa file: `document.js` dựng nút cho mỗi tài liệu, xử lý lượt bấm và lưu dữ liệu qua `KhoDuLieu.taiLieu` đã có trong `data.js`; không cần đổi cấu trúc HTML.
+
+## 38. Đồng bộ code mới từ `origin/main` và ghép lại tính năng bản cũ
+
+- Merge bản mới từ `origin/main` (`dab40fd`) vào nhánh `feat/phan-cua-ban` (commit `4f32498`), tạo file đối chiếu [SO_SANH_BAN_MOI_VA_CU.md](./SO_SANH_BAN_MOI_VA_CU.md).
+- Khôi phục **Chế độ tối (Dark mode)** trong `js/main.js` (`KHOA_GIAO_DIEN`, `taiGiaoDien()`, `doiGiaoDien()`, `capNhatNutGiaoDien()`, `ganNutDoiGiaoDien()`) và `css/style.css` (`:root[data-theme="dark"]` đồng bộ cho tất cả trang gồm `index.html`, `banbe.html`, `document.html`, `my-profile.html`, `admin.html`).
+- Khôi phục **nút thích tài liệu bật/tắt** (`Thích` ↔ `Đã thích`) dùng cờ `daThich` và `aria-pressed` trong `js/document.js`.
+- Khôi phục **lọc hàng chờ kiểm duyệt** chỉ hiện báo cáo `cho_xu_ly` và dòng thông báo khi trống trong `js/admin.js`.
+- Khôi phục **nhật ký hoạt động thống kê**: thêm `KhoDuLieu.hoatDong` trong `js/data.js`, hàm `ghiNhanHoatDong()` trong `js/post.js` (ghi khi thích, đăng lại, chia sẻ), và hàm `capNhatChiSoThongKe()` lọc theo khoảng ngày trong `js/main.js`.
+
+## 39. Bổ sung Bước 1 & Bước 2 cho Kho tài liệu (`js/data.js`, `document.html`)
+
+- Trong `js/data.js`: thêm `ngayDang` và `nguoiLuu: []` vào 3 tài liệu mẫu trong `TAI_LIEU_MAC_DINH` để hỗ trợ sắp xếp theo thời gian và lưu tài liệu riêng theo từng tài khoản.
+- Trong `document.html`:
+  - Thêm thanh công cụ `.thanh-cong-cu-tai-lieu` gồm 2 tab (`Tất cả`, `Đã lưu`), nút `+ Chia sẻ tài liệu`, ô tìm kiếm `#oTimTaiLieu` (`oninput`), dropdown lọc chủ đề `#locChuDeTaiLieu` và sắp xếp `#sapXepTaiLieu` (`onchange`).
+  - Thêm 2 modal ẩn: `#nenChiaSeTaiLieu` (form đăng tài liệu mới kèm chọn file) và `#nenXemTaiLieu` (khung xem trước tài liệu).
+  - Xóa đoạn text thừa `div id="luoiTheTaiLieu"` bị dán nhầm trước thẻ `<header>`.
+
+## 40. Hoàn thiện Kho tài liệu, Gửi/nhận tài liệu & Kiểm duyệt bài viết
+
+- **Kho tài liệu (`js/document.js`, `document.html`, `css/style.css`):**
+  - Tìm kiếm theo tên, tác giả, chủ đề; lọc theo chủ đề; sắp xếp mới nhất / cũ nhất / lượt thích / lượt tải.
+  - Lưu / bỏ lưu tài liệu riêng theo từng tài khoản (`nguoiLuu`), xem qua tab `Đã lưu`.
+  - Chia sẻ tài liệu mới (hỗ trợ đính kèm tệp qua `FileReader`), mở xem trước trong modal `#nenXemTaiLieu`, và tải tệp thật về máy (`Blob` hoặc base64).
+- **Chia sẻ tài liệu với bạn bè (`js/data.js`, `banbe.html`, `js/banbe.js`):**
+  - Thêm kho `KhoDuLieu.taiLieuGuiNhan`, tab `Tài liệu đã nhận` trên `banbe.html`.
+  - Khi gửi tài liệu sẽ lưu lịch sử gửi/nhận, tạo thông báo mới trong `KhoDuLieu.thongBao`, và cập nhật chuông ngay lập tức; hỗ trợ tải & xóa.
+- **Kiểm duyệt bài viết (`admin.html`, `js/admin.js`, `js/post.js`):**
+  - Thêm modal xem chi tiết nội dung & ảnh bài viết bị báo cáo (`xemChiTietBaoCao()`).
+  - Admin yêu cầu chỉnh sửa kèm lý do (`ghiChuKiemDuyet`); tác giả sửa và gửi duyệt lại (`guiDuyetLaiBaiViet()`), bài quay về hàng chờ với trạng thái `Gửi duyệt lại`.

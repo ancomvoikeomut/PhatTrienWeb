@@ -181,17 +181,34 @@ function suaBai(ma, hamSua) {
   hienThiBangTin();
 }
 
+function ghiNhanHoatDong(loai, bai) {
+  const nguoiDung = layNguoiDung();
+  if (!nguoiDung || !KhoDuLieu.hoatDong) return;
+  const dsHoatDong = KhoDuLieu.hoatDong.lay();
+  dsHoatDong.push({
+    loai,
+    maBaiViet: bai.ma,
+    maChuBai: bai.maTacGia,
+    maNguoiThucHien: nguoiDung.ma,
+    thoiDiem: Date.now(),
+    daDoc: false
+  });
+  KhoDuLieu.hoatDong.luu(dsHoatDong);
+}
+
 const capNhatPhamViBaiViet = (ma, phamVi) => suaBai(ma, (b) => { b.phamVi = phamVi; });
 const luuHoacBoLuuBaiViet = (ma) => suaBai(ma, (b) => { b.daLuu = !b.daLuu; });
 const thaTimBaiViet = (ma) =>
   suaBai(ma, (b) => {
     b.daThich = !b.daThich;
     b.luotThich = Math.max(0, (b.luotThich || 0) + (b.daThich ? 1 : -1));
+    if (b.daThich) ghiNhanHoatDong("thich", b);
   });
 const dangLaiBaiViet = (ma) =>
   suaBai(ma, (b) => {
     b.daDangLai = !b.daDangLai;
     b.luotDangLai = Math.max(0, (b.luotDangLai || 0) + (b.daDangLai ? 1 : -1));
+    if (b.daDangLai) ghiNhanHoatDong("dang_lai", b);
   });
 
 function chiaSeBaiViet(ma) {
@@ -199,6 +216,7 @@ function chiaSeBaiViet(ma) {
   suaBai(ma, (b) => {
     b.luotChiaSe = (b.luotChiaSe || 0) + 1;
     tieuDe = b.tieuDe || "Bài thảo luận Edu";
+    ghiNhanHoatDong("chia_se", b);
   });
   if (tieuDe) alert(`Đã sao chép liên kết chia sẻ "${tieuDe}"!`);
 }
@@ -383,4 +401,34 @@ document.addEventListener("DOMContentLoaded", () => {
   if (oTimKiem && tuKhoaUrl) oTimKiem.value = tuKhoaUrl;
   trangThaiBangTin.tuKhoa = tuKhoaUrl;
   hienThiBangTin();
-});
+}); function guiDuyetLaiBaiViet(ma) {
+  if (!yeuCauDangNhap()) return;
+  const dsBai = KhoDuLieu.baiViet.lay();
+  const bai = dsBai.find((b) => b.ma === ma);
+  if (!bai) return;
+
+  const noiDungMoi = prompt("Chỉnh sửa nội dung bài viết trước khi gửi duyệt lại:", bai.noiDung);
+  if (!noiDungMoi || !noiDungMoi.trim()) return;
+
+  bai.noiDung = noiDungMoi.trim();
+  bai.trangThai = "cho_duyet_lai";
+  bai.ghiChuKiemDuyet = "";
+  KhoDuLieu.baiViet.luu(dsBai);
+
+  const dsBaoCao = KhoDuLieu.baoCao.lay();
+  dsBaoCao.unshift({
+    ma: Date.now(),
+    loaiMucTieu: "Bài thảo luận",
+    maMucTieu: bai.ma,
+    tieuDe: bai.tieuDe || bai.noiDung.slice(0, 50),
+    tacGia: bai.tacGia,
+    lyDo: "Tác giả đã chỉnh sửa và gửi duyệt lại",
+    nguoiBaoCao: layNguoiDung().hoTen,
+    mucUuTien: "Trung bình",
+    trangThai: "cho_duyet_lai"
+  });
+  KhoDuLieu.baoCao.luu(dsBaoCao);
+
+  hienThiBangTin();
+  alert("Đã gửi duyệt lại bài viết tới Quản trị viên!");
+}

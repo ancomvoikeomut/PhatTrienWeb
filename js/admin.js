@@ -13,16 +13,25 @@ function hienThiBangKiemDuyet() {
 
   const dsBai = KhoDuLieu.baiViet.lay();
   const dsBaoCao = KhoDuLieu.baoCao.lay();
+  const dsBaoCaoCho = dsBaoCao.filter((bc) => bc.trangThai === "cho_xu_ly");
 
   document.getElementById("soBaiThaoLuanAdmin").textContent = dsBai.filter((b) => b.trangThai !== "da_xoa").length;
   document.getElementById("soTaiLieuAdmin").textContent = KhoDuLieu.taiLieu.lay().length;
-  document.getElementById("soBaoCaoChoAdmin").textContent = dsBaoCao.filter((bc) => bc.trangThai === "cho_xu_ly").length;
+  document.getElementById("soBaoCaoChoAdmin").textContent = dsBaoCaoCho.length;
   document.getElementById("soNoiDungHuuIchAdmin").textContent = dsBai.filter((b) => b.huuIch).length;
 
   const thanBang = document.getElementById("thanBangKiemDuyet");
   if (!thanBang) return;
 
-  thanBang.innerHTML = dsBaoCao
+  if (!dsBaoCaoCho.length) {
+    thanBang.innerHTML = `
+      <tr>
+        <td colspan="7" style="text-align:center;color:#65676b;padding:24px;">Không có báo cáo đang chờ xử lý.</td>
+      </tr>`;
+    return;
+  }
+
+  thanBang.innerHTML = dsBaoCaoCho
     .map((bc) => {
       const trangThai = NHAN_TRANG_THAI_ADMIN[bc.trangThai] || { chu: bc.trangThai, lop: "nhan-cho" };
       const lopUuTien = bc.mucUuTien === "Cao" ? "nhan-uu-tien-cao" : "nhan-uu-tien-tb";

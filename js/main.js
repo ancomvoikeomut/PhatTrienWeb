@@ -1,3 +1,5 @@
+const KHOA_GIAO_DIEN = "giao_dien";
+
 const luiNgay = (soNgay) => {
   const d = new Date();
   d.setDate(d.getDate() - soNgay);
@@ -5,6 +7,43 @@ const luiNgay = (soNgay) => {
 };
 const dinhDangNgayThang = (d) => `${d.getDate()} thg ${d.getMonth() + 1}`;
 const dinhDangIso = (d) => `${d.getFullYear()}-${soHaiChuSo(d.getMonth() + 1)}-${soHaiChuSo(d.getDate())}`;
+
+function taiGiaoDien() {
+  const giaoDien = localStorage.getItem(KHOA_GIAO_DIEN);
+  document.documentElement.dataset.theme = giaoDien === "dark" ? "dark" : "light";
+}
+
+function capNhatNutGiaoDien() {
+  const nut = document.querySelector("[data-doi-giao-dien]");
+  if (!nut) return;
+  const dangToi = document.documentElement.dataset.theme === "dark";
+  nut.textContent = dangToi ? "☀️" : "🌙";
+  nut.title = dangToi ? "Chuyển sang giao diện sáng" : "Bật giao diện tối";
+  nut.setAttribute("aria-label", nut.title);
+  nut.setAttribute("aria-pressed", String(dangToi));
+}
+
+function doiGiaoDien() {
+  const dangToi = document.documentElement.dataset.theme === "dark";
+  const giaoDienMoi = dangToi ? "light" : "dark";
+  document.documentElement.dataset.theme = giaoDienMoi;
+  localStorage.setItem(KHOA_GIAO_DIEN, giaoDienMoi);
+  capNhatNutGiaoDien();
+}
+
+function ganNutDoiGiaoDien() {
+  const khungPhai = document.querySelector(".dau-trang-phai");
+  if (!khungPhai || khungPhai.querySelector("[data-doi-giao-dien]")) return;
+  const nut = document.createElement("button");
+  nut.type = "button";
+  nut.className = "nut-tron-dieu-huong nut-doi-giao-dien";
+  nut.setAttribute("data-doi-giao-dien", "");
+  nut.onclick = doiGiaoDien;
+  khungPhai.insertBefore(nut, khungPhai.firstChild);
+  capNhatNutGiaoDien();
+}
+
+taiGiaoDien();
 
 function dongHopThoai(mucTieu) {
   const nen = typeof mucTieu === "string" ? document.getElementById(mucTieu) : mucTieu?.closest?.(".nen-mo");
@@ -109,6 +148,8 @@ function veDanhSachThongBao(dsThongBao) {
 }
 
 function hienThiDauTrang() {
+  ganNutDoiGiaoDien();
+  capNhatNutGiaoDien();
   const nguoiDung = layNguoiDung();
   const laKhach = !nguoiDung;
 
@@ -203,6 +244,41 @@ function xuLyTimKiemDauTrang() {
   return false;
 }
 
+function capNhatChiSoThongKe(batDauMs, ketThucMs) {
+  const nguoiDung = layNguoiDung();
+  const dsBaiCuaToi = KhoDuLieu.baiViet.lay().filter((b) => laCuaNguoiDung(b, nguoiDung));
+  const tong = (truong) => dsBaiCuaToi.reduce((s, b) => s + (b[truong] || 0), 0);
+
+  const dsHoatDong = KhoDuLieu.hoatDong ? KhoDuLieu.hoatDong.lay() : [];
+  const coLocThoiGian = typeof batDauMs === "number" && typeof ketThucMs === "number";
+  const hoatDongHopLe = dsHoatDong.filter((hd) => {
+    const dungChuBai = nguoiDung && hd.maChuBai === nguoiDung.ma;
+    const trongKhoang = !coLocThoiGian || (hd.thoiDiem >= batDauMs && hd.thoiDiem <= ketThucMs);
+    return dungChuBai && trongKhoang;
+  });
+
+  let tuongTac;
+  let chiaSe;
+  let dangLai;
+
+  if (hoatDongHopLe.length > 0) {
+    tuongTac = hoatDongHopLe.filter((hd) => hd.loai === "thich").length;
+    chiaSe = hoatDongHopLe.filter((hd) => hd.loai === "chia_se").length;
+    dangLai = hoatDongHopLe.filter((hd) => hd.loai === "dang_lai").length;
+  } else {
+    tuongTac = tong("luotThich");
+    chiaSe = tong("luotChiaSe");
+    dangLai = tong("luotDangLai");
+  }
+
+  const xem = (tuongTac + chiaSe + dangLai) * 4 + 12;
+
+  document.getElementById("chiSoXem").textContent = xem;
+  document.getElementById("chiSoTuongTac").textContent = tuongTac;
+  document.getElementById("chiSoChiaSe").textContent = chiaSe;
+  document.getElementById("chiSoDangLai").textContent = dangLai;
+}
+
 function moHopThoaiThongKe() {
   dongBangTha();
   const nen = document.getElementById("nenThongKe");
@@ -218,18 +294,7 @@ function moHopThoaiThongKe() {
   if (oBatDau && !oBatDau.value) oBatDau.value = dinhDangIso(luiNgay(29));
   if (oKetThuc && !oKetThuc.value) oKetThuc.value = dinhDangIso(luiNgay(0));
 
-  const baiCuaToi = KhoDuLieu.baiViet.lay().filter((b) => laCuaNguoiDung(b, layNguoiDung()));
-  const tong = (truong) => baiCuaToi.reduce((s, b) => s + (b[truong] || 0), 0);
-  const tuongTac = tong("luotThich");
-  const chiaSe = tong("luotChiaSe");
-  const dangLai = tong("luotDangLai");
-  const xem = (tuongTac + chiaSe + dangLai) * 4 + 12;
-
-  document.getElementById("chiSoXem").textContent = xem;
-  document.getElementById("chiSoTuongTac").textContent = tuongTac;
-  document.getElementById("chiSoChiaSe").textContent = chiaSe;
-  document.getElementById("chiSoDangLai").textContent = dangLai;
-
+  capNhatChiSoThongKe();
   nen.classList.add("dang-mo");
 }
 
@@ -248,6 +313,14 @@ function chonKyThongKe(ma) {
 
   const nutKy = document.getElementById("nutChonKyThongKe");
   if (nutKy) nutKy.innerHTML = `${ma} ngày qua &#9662;`;
+  const soNgay = Number(ma);
+  if (soNgay > 0) {
+    const batDau = luiNgay(soNgay - 1);
+    batDau.setHours(0, 0, 0, 0);
+    const ketThuc = new Date();
+    ketThuc.setHours(23, 59, 59, 999);
+    capNhatChiSoThongKe(batDau.getTime(), ketThuc.getTime());
+  }
   document.getElementById("bangChonKyThongKe")?.classList.remove("dang-mo");
 }
 
@@ -257,6 +330,15 @@ function apDungNgayTuyChinh() {
     const [, thang, ngay] = val.split("-");
     return ngay ? `${Number(ngay)} thg ${Number(thang)}` : "";
   };
+  const valBatDau = document.getElementById("ngayBatDauThongKe")?.value;
+  const valKetThuc = document.getElementById("ngayKetThucThongKe")?.value;
+  if (valBatDau && valKetThuc) {
+    const batDau = new Date(`${valBatDau}T00:00:00`).getTime();
+    const ketThuc = new Date(`${valKetThuc}T23:59:59`).getTime();
+    if (!Number.isNaN(batDau) && !Number.isNaN(ketThuc)) {
+      capNhatChiSoThongKe(batDau, ketThuc);
+    }
+  }
   const khoang = `${dinhDang("ngayBatDauThongKe") || dinhDangNgayThang(luiNgay(29))} – ${dinhDang("ngayKetThucThongKe") || dinhDangNgayThang(luiNgay(0))}`;
   const nutKy = document.getElementById("nutChonKyThongKe");
   if (nutKy) nutKy.innerHTML = `${khoang} &#9662;`;

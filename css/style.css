@@ -1643,6 +1643,282 @@ img {
   margin-bottom: 14px;
 }
 
+/* CHẾ ĐỘ TỐI (DARK MODE) */
+
+.nut-doi-giao-dien {
+  font-size: 18px;
+  line-height: 1;
+}
+
+:root[data-theme="dark"] body {
+  background-color: #0c1220;
+  color: #f0f2f5;
+}
+
+/* Nền card, khung chính, thanh điều hướng, modal, menu thả */
+:root[data-theme="dark"] .thanh-dau-trang,
+:root[data-theme="dark"] .bang-tha-xuong,
+:root[data-theme="dark"] .the-khung,
+:root[data-theme="dark"] .hop-thoai,
+:root[data-theme="dark"] .bang-chon-ky,
+:root[data-theme="dark"] .menu-tuy-chon-bai-viet,
+:root[data-theme="dark"] .noi-dung-the-noi,
+:root[data-theme="dark"] .khung-dau-trang-ca-nhan,
+:root[data-theme="dark"] .cot-trai-ban-be,
+:root[data-theme="dark"] .the-nguoi-ban,
+:root[data-theme="dark"] .the-chi-so-admin {
+  background-color: #182235;
+  border-color: #2c3a54;
+  color: #f0f2f5;
+}
+
+/* Nền phụ: input, nút phụ, bong bóng bình luận, thẻ con */
+:root[data-theme="dark"] .hop-tim-kiem,
+:root[data-theme="dark"] .nut-tron-dieu-huong,
+:root[data-theme="dark"] .mui-ten-nho,
+:root[data-theme="dark"] .anh-dai-dien,
+:root[data-theme="dark"] .icon-tron-menu,
+:root[data-theme="dark"] .nut-xem-ho-so,
+:root[data-theme="dark"] .nut-phu,
+:root[data-theme="dark"] .nut-gia-nhap-bai,
+:root[data-theme="dark"] .chon-quyen-rieng-tu,
+:root[data-theme="dark"] .khung-tai-lieu-bai-viet,
+:root[data-theme="dark"] .bong-bong-binh-luan,
+:root[data-theme="dark"] .o-nhap-binh-luan,
+:root[data-theme="dark"] .nut-dong-hop-thoai,
+:root[data-theme="dark"] .nut-dinh-kem,
+:root[data-theme="dark"] .chon-quyen-dang,
+:root[data-theme="dark"] .nut-chon-ky-thong-ke,
+:root[data-theme="dark"] .the-chi-so,
+:root[data-theme="dark"] .o-nhap-lieu {
+  background-color: #22304a;
+  border-color: #344564;
+  color: #f0f2f5;
+}
+
+/* Khung ảnh đầu thẻ bạn bè */
+:root[data-theme="dark"] .anh-the-ban-be {
+  background-color: #1e2d4a;
+  border-bottom-color: #2c3a54;
+}
+
+/* Chữ chính */
+:root[data-theme="dark"] .o-tim-kiem,
+:root[data-theme="dark"] .noi-dung-bai-viet,
+:root[data-theme="dark"] .the-trong h3,
+:root[data-theme="dark"] .tieu-de-bang-tha h3,
+:root[data-theme="dark"] .noi-dung-muc-menu strong,
+:root[data-theme="dark"] .ten-the-noi,
+:root[data-theme="dark"] .ten-nguoi-dung-lien-ket,
+:root[data-theme="dark"] .lien-ket-dieu-huong,
+:root[data-theme="dark"] .muc-menu-ban-be,
+:root[data-theme="dark"] .than-the-ban-be h3,
+:root[data-theme="dark"] .cot-trai-ban-be h2,
+:root[data-theme="dark"] .cot-trai-ban-be h3 {
+  color: #f0f2f5;
+}
+
+/* Chữ phụ */
+:root[data-theme="dark"] .noi-dung-muc-menu span,
+:root[data-theme="dark"] .thong-bao-trong,
+:root[data-theme="dark"] .the-khach-ben-phai p,
+:root[data-theme="dark"] .nut-gia-nhap-bai,
+:root[data-theme="dark"] .dong-phu-bai-viet,
+:root[data-theme="dark"] .nut-ba-cham,
+:root[data-theme="dark"] .thong-tin-tai-lieu-bai span,
+:root[data-theme="dark"] .nut-tuong-tac,
+:root[data-theme="dark"] .tai-khoan-the-noi,
+:root[data-theme="dark"] .nut-van-ban,
+:root[data-theme="dark"] .tuy-chon-ky span,
+:root[data-theme="dark"] .nhan-chi-so,
+:root[data-theme="dark"] .phu-de-ca-nhan,
+:root[data-theme="dark"] .nut-tab-ca-nhan,
+:root[data-theme="dark"] .danh-sach-gioi-thieu li,
+:root[data-theme="dark"] .than-the-ban-be p,
+:root[data-theme="dark"] .the-tai-lieu p,
+:root[data-theme="dark"] .the-chi-so-admin span,
+:root[data-theme="dark"] .bang-kiem-duyet th,
+:root[data-theme="dark"] .the-trong {
+  color: #a9b5cc;
+}
+
+/* Chữ nhấn xanh sáng */
+:root[data-theme="dark"] .nut-chu-nho,
+:root[data-theme="dark"] .thoi-gian-thong-bao,
+:root[data-theme="dark"] .lien-ket-dieu-huong.dang-chon,
+:root[data-theme="dark"] .ten-nguoi-dung-lien-ket:hover,
+:root[data-theme="dark"] .the-tep-dinh-kem,
+:root[data-theme="dark"] .tuy-chon-ky.dang-chon,
+:root[data-theme="dark"] .gia-tri-chi-so,
+:root[data-theme="dark"] .chu-thich-doi-anh,
+:root[data-theme="dark"] .nut-tab-ca-nhan.dang-chon,
+:root[data-theme="dark"] .muc-menu-ban-be.dang-chon,
+:root[data-theme="dark"] .the-chi-so-admin strong {
+  color: #7ab3ff;
+}
+
+/* Trạng thái hover */
+:root[data-theme="dark"] .the-dieu-huong:hover,
+:root[data-theme="dark"] .muc-menu-tha:hover,
+:root[data-theme="dark"] .hang-tai-khoan-nhanh:hover,
+:root[data-theme="dark"] .muc-thong-bao:hover,
+:root[data-theme="dark"] .nut-tron-dieu-huong:hover,
+:root[data-theme="dark"] .lien-ket-dieu-huong:hover,
+:root[data-theme="dark"] .nut-gia-nhap-bai:hover,
+:root[data-theme="dark"] .nut-ba-cham:hover,
+:root[data-theme="dark"] .nut-menu-bai-viet:hover,
+:root[data-theme="dark"] .nut-tuong-tac:hover,
+:root[data-theme="dark"] .nut-dinh-kem:hover,
+:root[data-theme="dark"] .tuy-chon-ky:hover,
+:root[data-theme="dark"] .nut-tab-ca-nhan:hover,
+:root[data-theme="dark"] .muc-menu-ban-be:hover,
+:root[data-theme="dark"] .nut-phu:hover,
+:root[data-theme="dark"] .nut-xem-ho-so:hover,
+:root[data-theme="dark"] .nut-dong-hop-thoai:hover {
+  background-color: #2a3a58;
+}
+
+/* Trạng thái đang chọn / chưa đọc */
+:root[data-theme="dark"] .nut-chu-nho:hover,
+:root[data-theme="dark"] .nut-tron-dieu-huong.dang-mo,
+:root[data-theme="dark"] .icon-tron-menu.xanh,
+:root[data-theme="dark"] .muc-thong-bao.chua-doc,
+:root[data-theme="dark"] .lien-ket-dieu-huong.dang-chon,
+:root[data-theme="dark"] .the-tep-dinh-kem,
+:root[data-theme="dark"] .tuy-chon-ky.dang-chon,
+:root[data-theme="dark"] .muc-menu-ban-be.dang-chon {
+  background-color: rgba(8, 102, 255, 0.2);
+}
+
+:root[data-theme="dark"] .icon-tron-menu.vang {
+  background-color: rgba(245, 158, 11, 0.2);
+}
+
+/* Nút & nhãn trạng thái */
+:root[data-theme="dark"] .nut-nguy-hiem {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
+:root[data-theme="dark"] .nut-nguy-hiem:hover {
+  background-color: rgba(239, 68, 68, 0.32);
+}
+
+:root[data-theme="dark"] .nhan-duyet {
+  background-color: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+
+:root[data-theme="dark"] .nhan-cho,
+:root[data-theme="dark"] .nhan-uu-tien-tb {
+  background-color: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+}
+
+:root[data-theme="dark"] .nhan-tu-choi,
+:root[data-theme="dark"] .nhan-uu-tien-cao {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
+:root[data-theme="dark"] .nut-tuong-tac.da-dang-lai {
+  color: #34d399;
+}
+
+/* Viền & đường kẻ */
+:root[data-theme="dark"] .duong-ke-ngang,
+:root[data-theme="dark"] .bang-kiem-duyet th,
+:root[data-theme="dark"] .bang-kiem-duyet td,
+:root[data-theme="dark"] .huy-hieu-do {
+  border-color: #2c3a54;
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  color: #f0f2f5;
+}
+
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+  color: #8fa0be;
+}
+
+:root[data-theme="dark"] .nut-doi-giao-dien {
+  filter: none;
+}
+
+:root[data-theme="dark"] .icon-dieu-huong,
+:root[data-theme="dark"] .icon-tim-kiem,
+:root[data-theme="dark"] .mui-ten-nho img {
+  filter: brightness(0) invert(0.92);
+}
+
+.thanh-cong-cu-tai-lieu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 14px;
+}
+
+.nhom-tab-tai-lieu,
+.nhom-loc-tai-lieu,
+.nhom-nut-tai-lieu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.nhom-loc-tai-lieu .o-nhap-lieu {
+  padding: 8px 12px;
+  border: 1px solid #dddfe2;
+  border-radius: 8px;
+  background-color: #f0f2f5;
+  color: #050505;
+  font-size: 14px;
+  outline: none;
+}
+
+.nhom-loc-tai-lieu input.o-nhap-lieu {
+  min-width: 220px;
+}
+
+.nhom-truong {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.nhom-truong label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.nhom-truong .o-nhap-lieu {
+  padding: 9px 12px;
+  border: 1px solid #dddfe2;
+  border-radius: 8px;
+  background-color: #f0f2f5;
+  color: #050505;
+  outline: none;
+}
+
+:root[data-theme="dark"] .nhom-loc-tai-lieu .o-nhap-lieu,
+:root[data-theme="dark"] .nhom-truong .o-nhap-lieu {
+  background-color: #22304a;
+  border-color: #344564;
+  color: #f0f2f5;
+}
+
+:root[data-theme="dark"] .nhom-truong label {
+  color: #e4e6eb;
+}
+
 /* LỚP ẨN PHẦN TỬ (ĐẶT CUỐI CÙNG ĐỂ ƯU TIÊN HIỂN THỊ)*/
 
 .an,

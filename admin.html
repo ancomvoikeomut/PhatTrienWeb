@@ -1,24 +1,20 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bảng điều khiển Kiểm duyệt</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
+
 <body>
   <header class="thanh-dau-trang">
     <div class="khung-dau-trang">
       <div class="dau-trang-trai">
         <form class="hop-tim-kiem" onsubmit="return xuLyTimKiemDauTrang()">
           <img class="icon-tim-kiem" src="images/tim-kiem.png" alt="Tìm kiếm" />
-          <input
-            type="text"
-            id="oTimKiemDauTrang"
-            class="o-tim-kiem"
-            placeholder="Tìm kiếm bài viết, tài liệu..."
-            
-          />
+          <input type="text" id="oTimKiemDauTrang" class="o-tim-kiem" placeholder="Tìm kiếm bài viết, tài liệu..." />
         </form>
       </div>
 
@@ -29,34 +25,19 @@
       </div>
 
       <div class="dau-trang-phai">
-        <button
-          type="button"
-          id="nutTienIch"
-          class="nut-tron-dieu-huong"
-          title="Menu tiện ích"
-          onclick="batTatBangTha('TienIch')"
-        >
+        <button type="button" id="nutTienIch" class="nut-tron-dieu-huong" title="Menu tiện ích"
+          onclick="batTatBangTha('TienIch')">
           <img id="iconTienIch" class="icon-dieu-huong" src="images/menu-tien-ich.png" alt="Tiện ích" />
         </button>
 
-        <button
-          type="button"
-          id="nutThongBao"
-          class="nut-tron-dieu-huong"
-          title="Thông báo"
-          onclick="batTatBangTha('ThongBao')"
-        >
+        <button type="button" id="nutThongBao" class="nut-tron-dieu-huong" title="Thông báo"
+          onclick="batTatBangTha('ThongBao')">
           <img id="iconThongBao" class="icon-dieu-huong" src="images/thong-bao.png" alt="Thông báo" />
           <span id="huyHieuThongBao" class="huy-hieu-do an">0</span>
         </button>
 
-        <button
-          type="button"
-          id="nutTaiKhoan"
-          class="nut-anh-dai-dien"
-          title="Tài khoản"
-          onclick="batTatBangTha('TaiKhoan')"
-        >
+        <button type="button" id="nutTaiKhoan" class="nut-anh-dai-dien" title="Tài khoản"
+          onclick="batTatBangTha('TaiKhoan')">
           <span class="anh-dai-dien khung-avatar-nguoi-dung">
             <img class="avatar-hinh an" alt="Ảnh đại diện" />
             <span class="avatar-chu an"></span>
@@ -122,12 +103,8 @@
               </span>
             </a>
             <div class="duong-ke-ngang"></div>
-            <button
-              type="button"
-              id="nutXemTrangCaNhanNhanh"
-              class="nut-xem-ho-so"
-              onclick="chuyenTrangBaoVe('my-profile.html')"
-            >
+            <button type="button" id="nutXemTrangCaNhanNhanh" class="nut-xem-ho-so"
+              onclick="chuyenTrangBaoVe('my-profile.html')">
               Xem tất cả trang cá nhân
             </button>
           </div>
@@ -232,12 +209,7 @@
       </div>
 
       <div class="thanh-cong-cu-thong-ke">
-        <button
-          type="button"
-          id="nutChonKyThongKe"
-          class="nut-chon-ky-thong-ke"
-          onclick="batTatMenuKyThongKe()"
-        >
+        <button type="button" id="nutChonKyThongKe" class="nut-chon-ky-thong-ke" onclick="batTatMenuKyThongKe()">
           7 ngày qua &#9662;
         </button>
 
@@ -287,9 +259,18 @@
       </div>
     </div>
   </div>
-
+  <div id="nenChiTietKiemDuyet" class="nen-mo">
+    <div class="hop-thoai hop-thoai-thong-ke">
+      <div class="dau-hop-thoai">
+        <h3 id="ctKiemDuyetTieuDe">Chi tiết nội dung</h3>
+        <button type="button" class="nut-dong-hop-thoai" onclick="dongHopThoai('nenChiTietKiemDuyet')">&times;</button>
+      </div>
+      <div id="ctKiemDuyetNoiDung"></div>
+    </div>
+  </div>
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>
   <script src="js/admin.js"></script>
 </body>
+
 </html>

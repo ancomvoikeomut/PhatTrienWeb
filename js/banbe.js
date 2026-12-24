@@ -18,7 +18,13 @@ function chonTabBanBe(tenTab) {
   tabBanBeHienTai = tenTab;
   document.getElementById("tabLoiMoi")?.classList.toggle("dang-chon", tenTab === "loi_moi");
   document.getElementById("tabTatCa")?.classList.toggle("dang-chon", tenTab === "tat_ca");
-  hienThiDanhSachBanBe();
+  document.getElementById("tabTaiLieuNhan")?.classList.toggle("dang-chon", tenTab === "tai_lieu_nhan");
+
+  if (tenTab === "tai_lieu_nhan") {
+    hienThiTaiLieuDaNhan();
+  } else {
+    hienThiDanhSachBanBe();
+  }
 }
 
 function hienThiDanhSachBanBe() {
@@ -78,10 +84,92 @@ function xoaMucBanBe(ma) {
 }
 
 function guiTaiLieuChoBan(ma) {
+  if (!yeuCauDangNhap()) return;
+  const nguoiGui = layNguoiDung();
   const ban = KhoDuLieu.banBe.lay().find((x) => x.ma === ma);
   if (!ban) return;
-  const tenTaiLieu = prompt(`Nhập tên tài liệu muốn chia sẻ tới ${ban.ten}:`, "De_Cuong_On_Tap_Edu.pdf");
-  if (tenTaiLieu) alert(`Đã gửi "${tenTaiLieu}" tới ${ban.ten}!`);
+
+  const tenTaiLieu = prompt(`Nhập tên tài liệu muốn gửi tới ${ban.ten}:`, "De_Cuong_On_Tap_Edu.pdf");
+  if (!tenTaiLieu || !tenTaiLieu.trim()) return;
+
+  const tenSach = tenTaiLieu.trim();
+  const dsGuiNhan = KhoDuLieu.taiLieuGuiNhan.lay();
+  dsGuiNhan.unshift({
+    ma: Date.now(),
+    nguoiGui: nguoiGui.hoTen,
+    nguoiNhan: ban.ten,
+    tenTaiLieu: tenSach,
+    thoiGian: new Date().toLocaleString("vi-VN")
+  });
+  KhoDuLieu.taiLieuGuiNhan.luu(dsGuiNhan);
+
+  const dsThongBao = KhoDuLieu.thongBao.lay();
+  dsThongBao.unshift({
+    ma: Date.now() + 1,
+    tenBanBe: nguoiGui.hoTen,
+    hanhDong: `đã gửi tài liệu tới ${ban.ten}:`,
+    tieuDeBai: tenSach,
+    maBaiViet: 101,
+    thoiGian: "Vừa xong",
+    chuaDoc: true
+  });
+  KhoDuLieu.thongBao.luu(dsThongBao);
+  hienThiDauTrang();
+
+  alert(`Đã gửi "${tenSach}" tới ${ban.ten} và tạo thông báo!`);
+}
+
+function hienThiTaiLieuDaNhan() {
+  const nguoiDung = layNguoiDung();
+  if (!nguoiDung) return;
+
+  const ds = KhoDuLieu.taiLieuGuiNhan
+    .lay()
+    .filter((item) => item.nguoiNhan === nguoiDung.hoTen || item.nguoiGui === nguoiDung.hoTen);
+
+  document.getElementById("tieuDeKhuVucBanBe").textContent = "Tài liệu gửi & nhận";
+  document.getElementById("demSoLuongBanBe").textContent = `${ds.length} tài liệu`;
+
+  const luoi = document.getElementById("luoiTheBanBe");
+  if (!ds.length) {
+    luoi.innerHTML = `<div class="the-khung the-trong"><p>Chưa có tài liệu nào được gửi hoặc nhận.</p></div>`;
+    return;
+  }
+
+  luoi.innerHTML = ds
+    .map(
+      (item) => `
+      <article class="the-khung the-tai-lieu">
+        <span class="nhan-trang-thai nhan-duyet">${item.nguoiNhan === nguoiDung.hoTen ? "Đã nhận" : "Đã gửi"}</span>
+        <h3>${thoatHtml(item.tenTaiLieu)}</h3>
+        <p>Từ: <strong>${thoatHtml(item.nguoiGui)}</strong> → Tới: <strong>${thoatHtml(item.nguoiNhan)}</strong></p>
+        <p>${thoatHtml(item.thoiGian)}</p>
+        <div class="nhom-nut-tai-lieu">
+          <button type="button" class="nut nut-chinh nut-nho" onclick="taiTaiLieuGuiNhan(${item.ma})">Tải</button>
+          <button type="button" class="nut nut-phu nut-nho" onclick="xoaTaiLieuGuiNhan(${item.ma})">Xóa</button>
+        </div>
+      </article>`
+    )
+    .join("");
+}
+
+function taiTaiLieuGuiNhan(ma) {
+  const item = KhoDuLieu.taiLieuGuiNhan.lay().find((x) => x.ma === ma);
+  if (!item) return;
+
+  const blob = new Blob(
+    [`Tài liệu: ${item.tenTaiLieu}\nNgười gửi: ${item.nguoiGui}\nNgười nhận: ${item.nguoiNhan}`],
+    { type: "text/plain;charset=utf-8" }
+  );
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = item.tenTaiLieu;
+  link.click();
+}
+
+function xoaTaiLieuGuiNhan(ma) {
+  KhoDuLieu.taiLieuGuiNhan.luu(KhoDuLieu.taiLieuGuiNhan.lay().filter((x) => x.ma !== ma));
+  hienThiTaiLieuDaNhan();
 }
 
 document.addEventListener("DOMContentLoaded", hienThiDanhSachBanBe);
